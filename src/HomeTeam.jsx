@@ -113,14 +113,11 @@ export default function HomeTeam() {
           {count > 1 && (
             <div className="team-controls">
               <button type="button" className="team-turn" aria-label="Profil précédent" onClick={() => move(-1)}><span aria-hidden="true">←</span></button>
-              <div className="team-picker">
-                <select aria-label="Choisir un profil" value={activeIndex} onChange={(event) => selectProfile(Number(event.target.value))}>
-                  {entries.map(({ id, name }, index) => <option key={id} value={index}>{name}</option>)}
-                </select>
-                <span className="team-position" aria-hidden="true">{activeIndex + 1} / {count}</span>
-              </div>
+              <select className="team-profile-select" aria-label="Choisir un profil" value={activeIndex} onChange={(event) => selectProfile(Number(event.target.value))}>
+                {entries.map(({ id, name }, index) => <option key={id} value={index}>{name}</option>)}
+              </select>
               <button type="button" className="team-turn" aria-label="Profil suivant" onClick={() => move(1)}><span aria-hidden="true">→</span></button>
-              <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}. Profil {activeIndex + 1} sur {count}.</span>
+              <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}.</span>
             </div>
           )}
         </div>
