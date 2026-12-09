@@ -1,6 +1,7 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { committees } from '../shared/committees.js'
-import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamMembers } from './content.js'
+import { actions, errachidiaStory, featuredAction, studentLifePhoto } from './content.js'
+import HomeTeam from './HomeTeam.jsx'
 
 const actionsPath = '/nos-actions'
 
@@ -33,48 +34,6 @@ function Photo({ image, eager = false }) {
         decoding="async"
       />
     </div>
-  )
-}
-
-const teamGroups = [
-  { id: 'bureau', name: 'Bureau du BDE', role: 'Coordination', emblem: '/images/bde-fmdr.png' },
-  ...committees.map(({ name, category, logo }) => ({ id: name, name, role: category, emblem: logo })),
-]
-
-function HomeTeam() {
-  const hasRoster = teamMembers.length > 0
-  const entries = hasRoster ? teamMembers : teamGroups
-
-  return (
-    <section id="equipe" className="team-section" aria-labelledby="team-heading">
-      <div className="shell section">
-        <div className="team-heading">
-          <h2 id="team-heading">L’équipe du BDE</h2>
-          <p>{hasRoster
-            ? 'Les membres du bureau et des comités qui font vivre les projets de la faculté.'
-            : 'Les noms et portraits des membres seront ajoutés ici. Découvre déjà le bureau et les quatre comités.'}</p>
-        </div>
-        <ul className="team-gallery" role="list">
-          {entries.map(({ id, name, role, photo, emblem }) => (
-            <li className="card team-card" key={id}>
-              <div className="team-portrait">
-                {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" /> : (
-                  <span className="team-avatar" aria-hidden="true">
-                    {emblem
-                      ? <img src={emblem} alt="" width="64" height="64" loading="lazy" decoding="async" />
-                      : name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
-                  </span>
-                )}
-              </div>
-              <div className="team-caption">
-                <h3>{name}</h3>
-                <p>{role}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
   )
 }
 
