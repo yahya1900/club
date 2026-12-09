@@ -23,15 +23,23 @@ export default function HomeTeam() {
     setTurn((previous) => previous + direction)
   }
 
+  function selectProfile(index) {
+    const offset = index - activeIndex
+    const half = Math.floor(count / 2)
+    move((offset + count + half) % count - half)
+  }
+
   function handleKey(event) {
-    if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    if (count < 2 || event.target.tagName === 'SELECT') return
+    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
     event.preventDefault()
     move(event.key === 'ArrowRight' ? 1 : -1)
   }
 
   function startDrag(event) {
     if (count < 2 || !event.isPrimary || event.button !== 0) return
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    const profile = event.target.closest('[data-profile]')?.dataset.profile
+    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, profile }
     event.currentTarget.setPointerCapture(event.pointerId)
   }
 
@@ -41,17 +49,22 @@ export default function HomeTeam() {
     pointer.current = null
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) move(dx < 0 ? 1 : -1)
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1)
+    } else if (start.profile !== undefined && Math.hypot(dx, dy) < 8) {
+      selectProfile(Number(start.profile))
+    }
   }
 
   return (
-    <section id="equipe" className="team-section" aria-labelledby="team-heading">
-      <div className="shell section">
+    <section id="equipe" className="team-section" aria-labelledby="team-heading" tabIndex={-1}>
+      <div className="shell section team-layout">
         <div className="team-heading">
           <h2 id="team-heading">L’équipe du BDE</h2>
           <p>{hasRoster
             ? 'Les membres du bureau et des comités qui font vivre les projets de la faculté.'
-            : 'Les noms et portraits des membres seront ajoutés ici. Découvre déjà le bureau et les quatre comités.'}</p>
+            : 'Découvre le bureau et les quatre comités du BDE. Les portraits des membres seront ajoutés à la galerie.'}</p>
+          {count > 1 && <p className="team-hint">Fais glisser les cartes ou choisis un profil.</p>}
         </div>
         <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-label="Profils de l’équipe" onKeyDown={handleKey}>
           <div
@@ -76,6 +89,7 @@ export default function HomeTeam() {
                     key={id}
                     aria-hidden={!isActive}
                     data-current={isActive}
+                    data-profile={index}
                     style={{ '--face-angle': `${index * angle}deg`, '--face-tilt': `${tilt}deg` }}
                   >
                     <div className="team-portrait">
@@ -99,7 +113,12 @@ export default function HomeTeam() {
           {count > 1 && (
             <div className="team-controls">
               <button type="button" className="team-turn" aria-label="Profil précédent" onClick={() => move(-1)}><span aria-hidden="true">←</span></button>
-              <span className="team-position" aria-hidden="true">{activeIndex + 1} / {count}</span>
+              <div className="team-picker">
+                <select aria-label="Choisir un profil" value={activeIndex} onChange={(event) => selectProfile(Number(event.target.value))}>
+                  {entries.map(({ id, name }, index) => <option key={id} value={index}>{name}</option>)}
+                </select>
+                <span className="team-position" aria-hidden="true">{activeIndex + 1} / {count}</span>
+              </div>
               <button type="button" className="team-turn" aria-label="Profil suivant" onClick={() => move(1)}><span aria-hidden="true">→</span></button>
               <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}. Profil {activeIndex + 1} sur {count}.</span>
             </div>

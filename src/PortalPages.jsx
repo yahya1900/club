@@ -48,7 +48,7 @@ export function Home() {
             <p className="hero-intro">Au BDE FMDR, la vie à la faculté se prolonge après les cours. On y trouve des camarades avec qui monter un projet, préparer un événement ou donner de son temps lors d’une action solidaire.</p>
             <div className="hero-links">
               <Link to="/nos-comites" className="button">Découvrir les comités <Arrow /></Link>
-              <Link to="/nos-actions" className="text-link">Voir nos actions <Arrow /></Link>
+              <a href="#equipe" className="hero-team-link">Rencontrer l’équipe <span aria-hidden="true">↓</span></a>
             </div>
           </div>
           <figure className="hero-photo" data-enter>
