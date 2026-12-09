@@ -30,8 +30,7 @@ export default function HomeTeam() {
   }
 
   function handleKey(event) {
-    if (count < 2 || event.target.tagName === 'SELECT') return
-    if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+    if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
     event.preventDefault()
     move(event.key === 'ArrowRight' ? 1 : -1)
   }
@@ -64,16 +63,19 @@ export default function HomeTeam() {
           <p>{hasRoster
             ? 'Les membres du bureau et des comités qui font vivre les projets de la faculté.'
             : 'Découvre le bureau et les quatre comités du BDE. Les portraits des membres seront ajoutés à la galerie.'}</p>
-          {count > 1 && <p className="team-hint">Fais glisser les cartes ou choisis un profil.</p>}
+          {count > 1 && <p className="team-hint" id="team-instructions">Fais glisser les cartes pour parcourir les profils.</p>}
         </div>
-        <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-label="Profils de l’équipe" onKeyDown={handleKey}>
+        <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-label="Profils de l’équipe">
           <div
             className="team-stage"
             data-rotatable={count > 1}
             tabIndex={count > 1 ? 0 : undefined}
             role="group"
             aria-label="Anneau de profils"
+            aria-describedby={count > 1 ? 'team-instructions' : undefined}
+            aria-keyshortcuts={count > 1 ? 'ArrowLeft ArrowRight' : undefined}
             style={{ '--radius-factor': radius }}
+            onKeyDown={handleKey}
             onPointerDown={startDrag}
             onPointerUp={finishDrag}
             onLostPointerCapture={() => { pointer.current = null }}
@@ -110,16 +112,7 @@ export default function HomeTeam() {
               })}
             </ul>
           </div>
-          {count > 1 && (
-            <div className="team-controls">
-              <button type="button" className="team-turn" aria-label="Profil précédent" onClick={() => move(-1)}><span aria-hidden="true">←</span></button>
-              <select className="team-profile-select" aria-label="Choisir un profil" value={activeIndex} onChange={(event) => selectProfile(Number(event.target.value))}>
-                {entries.map(({ id, name }, index) => <option key={id} value={index}>{name}</option>)}
-              </select>
-              <button type="button" className="team-turn" aria-label="Profil suivant" onClick={() => move(1)}><span aria-hidden="true">→</span></button>
-              <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}.</span>
-            </div>
-          )}
+          {count > 1 && <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}.</span>}
         </div>
       </div>
     </section>
