@@ -133,6 +133,51 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .home-committee .committee-logo { margin-bottom: .35rem; }
 .home-committee h3 { font-size: clamp(1.4rem, 2vw, 1.75rem); }
+.team-section {
+  scroll-margin-top: 5rem;
+  border-bottom: 1px solid var(--line);
+  background: radial-gradient(ellipse at 50% 100%, var(--surface-muted), var(--background) 75%);
+}
+.team-heading { display: grid; justify-items: center; gap: .5rem; margin-bottom: 1.75rem; text-align: center; }
+.team-heading p { max-width: 55ch; color: var(--muted); text-wrap: pretty; }
+.team-gallery {
+  --team-gap: clamp(.75rem, 1.6vw, 1.5rem);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  gap: var(--team-gap);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.team-card { flex: 0 0 calc((100% - 4 * var(--team-gap)) / 5); box-shadow: 0 .35rem .95rem #254e6912; }
+.team-portrait {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 4.7;
+  overflow: hidden;
+  background: radial-gradient(circle at 44% 25%, #f8fcff, #dcecf6 72%, #c9e1ee);
+}
+.team-photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 35%; }
+.team-avatar {
+  display: grid;
+  place-items: center;
+  width: 46%;
+  aspect-ratio: 1;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 0 .55rem #f8fbfc66;
+  color: var(--blue);
+  font-size: clamp(1.25rem, 2vw, 1.65rem);
+  font-weight: 700;
+}
+.team-avatar img { width: 72%; height: 72%; object-fit: contain; }
+.team-caption { padding: .8rem clamp(.625rem, 1.35vw, 1.15rem) .9rem; overflow-wrap: anywhere; }
+.team-caption h3 { font-size: clamp(1.125rem, 2.1vw, 1.45rem); }
+.team-caption p { margin-top: .3rem; color: var(--muted); font-size: .875rem; line-height: 1.35; }
 .committee-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .action-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .committee-heading { display: flex; align-items: center; gap: .75rem; }
@@ -179,10 +224,16 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .form-success { background: #e8f6ed; color: #0b3d1e; }
 .form-success .button { margin-top: .5rem; }
 
+@media (min-width: 841px) {
+  .team-card:nth-child(5n + 2), .team-card:nth-child(5n + 4) { margin-top: .85rem; }
+  .team-card:nth-child(5n + 3) { margin-top: 1.5rem; }
+}
+
 @media (max-width: 840px) {
   .home-grid, .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: clamp(1.25rem, 3.3vw, 2rem); }
   .hero-photo .photo { aspect-ratio: .86; }
+  .team-card { flex-basis: calc((100% - 2 * var(--team-gap)) / 3); }
 }
 
 @media (max-width: 720px) {
@@ -215,6 +266,7 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
   .submission-form .button { justify-self: stretch; }
   .hero-copy { gap: .95rem; }
   .hero-photo .photo { aspect-ratio: 1.12; }
+  .team-card { flex-basis: calc((100% - var(--team-gap)) / 2); }
 }
 
 @media (prefers-reduced-motion: reduce) {

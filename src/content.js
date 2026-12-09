@@ -3,6 +3,9 @@ export const studentLifePhoto = {
   alt: 'Des étudiants de la faculté réunis lors d’une sortie en plein air',
 }
 
+// Each profile has an id, name, role, and optional photo path from public/.
+export const teamMembers = []
+
 export const actions = [
   {
     id: 'errachidia',
