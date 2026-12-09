@@ -35,8 +35,11 @@ function Header() {
     }}>
       <div className="shell header-inner">
         <Link to="/" className="brand" onClick={closeMenu}>
-          <strong>BDE FMDR</strong>
-          <span>Faculté de médecine dentaire de Rabat</span>
+          <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
+          <span className="brand-label">
+            <strong>BDE FMDR</strong>
+            <span>Faculté de médecine dentaire de Rabat</span>
+          </span>
         </Link>
         <button
           ref={menuButton}

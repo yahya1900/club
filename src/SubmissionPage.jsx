@@ -16,7 +16,7 @@ const forms = {
   },
   partnership: {
     title: 'Partenariats',
-    intro: 'Vous représentez une entreprise, une association ou une institution souhaitant soutenir une action étudiante ? Proposez une collaboration au BDE FMDR ou à l’un de ses quatre comités.',
+    intro: 'Votre entreprise, association ou institution souhaite soutenir une initiative étudiante ? Présentez brièvement votre projet et le soutien envisagé. Si vous avez déjà un comité en tête, indiquez-le dans le formulaire.',
     endpoint: '/api/partnerships',
     submit: 'Envoyer ma proposition',
     confirmation: 'Proposition envoyée',

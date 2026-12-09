@@ -1,3 +1,8 @@
+export const studentLifePhoto = {
+  id: 'vie-etudiante',
+  alt: 'Des étudiants de la faculté réunis lors d’une sortie en plein air',
+}
+
 export const actions = [
   {
     id: 'errachidia',
@@ -5,14 +10,14 @@ export const actions = [
     location: 'Errachidia',
     title: 'Caravane dentaire à Errachidia',
     description: 'Lire le récit complet de l’action et le rôle des bénévoles.',
-    alt: 'Bénévoles de DentAid en caravane dentaire à Errachidia',
+    alt: 'Participants à la caravane DentAid réunis devant le bâtiment à Errachidia',
   },
   {
     id: 'sensibilisation',
     committee: 'DentAid',
     title: 'Sensibilisation à la santé bucco-dentaire',
     description: 'Ateliers par le dessin et animations éducatives auprès des enfants.',
-    alt: 'Sensibilisation des enfants à la santé bucco-dentaire',
+    alt: 'Enfants autour d’une table de dessin pendant un atelier de sensibilisation',
   },
   {
     id: 'integration',
@@ -20,7 +25,7 @@ export const actions = [
     location: 'Rabat',
     title: 'Semaine d’intégration',
     description: 'Jeux de société, chasse au trésor, atelier de bijoux et soirée traditionnelle.',
-    alt: 'Semaine d’intégration à la faculté de Rabat',
+    alt: 'Photo de groupe prise pendant la semaine d’intégration de Dentamine',
   },
   {
     id: 'oudayas',
@@ -28,21 +33,21 @@ export const actions = [
     location: 'Plage des Oudayas, Rabat',
     title: 'Sortie à la plage des Oudayas',
     description: 'Moment de cohésion et d’activités sportives en bord de mer.',
-    alt: 'Sortie étudiante à la plage des Oudayas à Rabat',
+    alt: 'La plage des Oudayas à Rabat lors de la sortie de Dentamine',
   },
   {
     id: 'forum',
     committee: 'Dentelligence',
     title: 'Forum scientifique et compétition de débat',
     description: 'Échanges académiques, jeu culturel « Le Maillon faible » et joutes oratoires.',
-    alt: 'Forum scientifique et compétition de débat Dentelligence',
+    alt: 'Étudiants à une table pendant la compétition de débat de Dentelligence',
   },
   {
     id: 'cultures',
     committee: 'DentaBridge',
     title: 'Rencontres cultures et traditions',
     description: 'Partage interculturel entre étudiants autour des traditions de chacun.',
-    alt: 'Rencontres étudiantes autour des cultures et des traditions',
+    alt: 'Participants en tenues traditionnelles autour d’une table lors des rencontres de DentaBridge',
   },
 ]
 
@@ -51,7 +56,7 @@ export const featuredAction = actions[0]
 export const errachidiaStory = {
   title: 'Avec DentAid, en caravane à Errachidia',
   description: 'Récit d’une journée d’engagement étudiant au service de la santé bucco-dentaire.',
-  caption: 'Accueil des patients et coordination de la journée par les bénévoles de DentAid à Errachidia.',
+  caption: 'L’équipe de la caravane médico-humanitaire DentAid à Errachidia.',
   sections: [
     {
       title: 'Accueillir les patients',

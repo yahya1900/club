@@ -36,4 +36,4 @@ Node sert l’application compilée et l’API sur le même port. Par défaut, l
 
 ## Visuels
 
-Les JPEG de `public/images` sont des images d’illustration générées qui pourront être remplacées par les photos du BDE. L’emblème DentAid provient de l’export Stitch d’origine.
+Les photos et les emblèmes de `public/images` proviennent des fiches de présentation du BDE FMDR.

@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { committees } from '../shared/committees.js'
-import { actions, errachidiaStory, featuredAction } from './content.js'
+import { actions, errachidiaStory, featuredAction, studentLifePhoto } from './content.js'
 
 const actionsPath = '/nos-actions'
 
@@ -22,17 +22,16 @@ export function PageIntro({ title, children }) {
   )
 }
 
-function Photo({ action, eager = false }) {
+function Photo({ image, eager = false }) {
   return (
-    <div className={`photo photo-${action.id}`}>
+    <div className={`photo photo-${image.id}`}>
       <img
-        src={`/images/${action.id}.jpg`}
-        alt={`Illustration · ${action.alt}`}
+        src={`/images/${image.id}.jpg`}
+        alt={image.alt}
         loading={eager ? 'eager' : 'lazy'}
         fetchPriority={eager ? 'high' : 'auto'}
         decoding="async"
       />
-      <span className="photo-credit" aria-hidden="true">Image d’illustration</span>
     </div>
   )
 }
@@ -40,42 +39,51 @@ function Photo({ action, eager = false }) {
 export function Home() {
   return (
     <>
-      <section className="shell section home-hero">
-        <div className="hero-copy" data-enter>
-          <div>
-            <h1>Bureau des étudiants</h1>
-            <p className="subtitle">Faculté de médecine dentaire de Rabat</p>
+      <section className="home-hero">
+        <div className="shell section hero-layout">
+          <div className="hero-copy" data-enter>
+            <p className="hero-faculty">Faculté de médecine dentaire de Rabat</p>
+            <h1>Bureau des <em>étudiants</em></h1>
+            <p className="hero-intro">Au BDE FMDR, la vie à la faculté se prolonge après les cours. On y trouve des camarades avec qui monter un projet, préparer un événement ou donner de son temps lors d’une action solidaire.</p>
+            <div className="hero-links">
+              <Link to="/nos-comites" className="button">Découvrir les comités <Arrow /></Link>
+              <Link to="/nos-actions" className="text-link">Voir nos actions <Arrow /></Link>
+            </div>
           </div>
-          <p>Découvrez la vie étudiante, les initiatives caritatives, scientifiques, sportives et internationales portées par nos quatre comités tout au long de l’année.</p>
-          <Link to="/nos-comites" className="button">Découvrir les comités <Arrow /></Link>
-        </div>
-        <Link className="card card-link feature-card" to={actionLink({ action: featuredAction.id })} data-enter>
-          <figure>
-            <Photo action={featuredAction} eager />
-            <figcaption>
-              <strong>{errachidiaStory.title}</strong>
-              <span className="text-link">Lire le récit <Arrow /></span>
-            </figcaption>
+          <figure className="hero-photo" data-enter>
+            <Photo image={studentLifePhoto} eager />
           </figure>
-        </Link>
+        </div>
       </section>
       <section className="shell section" aria-labelledby="home-committees">
         <div className="section-heading">
           <div>
             <h2 id="home-committees">Les quatre comités du bureau</h2>
-            <p>Chaque comité anime un volet complémentaire de la vie étudiante à la faculté.</p>
+            <p>Tu as envie de faire du bénévolat, d’organiser une sortie, de débattre ou de découvrir d’autres cultures ? Les quatre comités te donnent chacun une façon de t’impliquer.</p>
           </div>
           <Link to="/nos-comites" className="text-link">Explorer tous les comités <Arrow /></Link>
         </div>
         <div className="home-grid">
           {committees.map((committee) => (
-            <Link key={committee.name} to={actionLink({ comite: committee.name })} className="card card-link card-body">
-              <p className="meta">{committee.category}</p>
+            <Link key={committee.name} to={actionLink({ comite: committee.name })} className="card card-link card-body home-committee">
+              <img className="committee-logo" src={committee.logo} alt="" width="56" height="56" loading="lazy" />
               <h3>{committee.name}</h3>
+              <p className="meta">{committee.category}</p>
               <p className="card-description">{committee.summary}</p>
               <span className="text-link">Voir les actions <Arrow /></span>
             </Link>
           ))}
+        </div>
+      </section>
+      <section className="shell section home-field" aria-labelledby="featured-story">
+        <div className="field-feature">
+          <Photo image={featuredAction} />
+          <div className="field-feature-copy">
+            <p className="meta">DentAid · Errachidia</p>
+            <h2 id="featured-story">{errachidiaStory.title}</h2>
+            <p>Une caravane dentaire se prépare en équipe. À Errachidia, les bénévoles accueillent les familles, organisent le matériel et aident à orienter les patients entre les postes de soins.</p>
+            <Link className="text-link" to={actionLink({ action: featuredAction.id })}>Lire le récit <Arrow /></Link>
+          </div>
         </div>
       </section>
     </>
@@ -85,14 +93,14 @@ export function Home() {
 export function Committees() {
   return (
     <section className="shell section">
-      <PageIntro title="Nos comités">Quatre pôles complémentaires animés par les étudiants de la faculté, chacun ouvert aux nouveaux membres et aux initiatives collectives.</PageIntro>
+      <PageIntro title="Nos comités">Chaque comité réunit des étudiants autour d’un domaine différent. Parcours leurs actions pour découvrir les projets qui se préparent sur le campus et sur le terrain.</PageIntro>
       <div className="committee-grid">
         {committees.map((committee) => (
           <article className="card" key={committee.name}>
-            <Photo action={actions.find((action) => action.id === committee.photo)} />
+            <Photo image={actions.find((action) => action.id === committee.photo)} />
             <div className="card-body">
               <div className="committee-heading">
-                {committee.logo && <img className="committee-logo" src={committee.logo} alt="Emblème du comité DentAid" width="56" height="56" loading="lazy" />}
+                <img className="committee-logo" src={committee.logo} alt="" width="56" height="56" loading="lazy" />
                 <div>
                   <p className="meta">{committee.category}</p>
                   <h2>{committee.name}</h2>
@@ -120,7 +128,7 @@ function ActionStory({ committee }) {
         <p className="story-lead">{errachidiaStory.description}</p>
       </div>
       <figure className="story-photo" data-enter>
-        <Photo action={featuredAction} eager />
+        <Photo image={featuredAction} eager />
         <figcaption>{errachidiaStory.caption}</figcaption>
       </figure>
       <div className="story-layout">
@@ -159,7 +167,7 @@ export function Actions() {
 
   return (
     <section className="shell section">
-      <PageIntro title="Nos actions">Retrouvez les initiatives menées par les quatre comités du BDE FMDR.</PageIntro>
+      <PageIntro title="Nos actions">Des premiers jours à la faculté aux caravanes dentaires, retrouve en images les projets des quatre comités du BDE FMDR.</PageIntro>
       <div className="filters" role="group" aria-label="Filtrer les actions par comité">
         {filters.map(({ name, value }) => (
           <button key={name} type="button" aria-pressed={committee === value} onClick={() => {
@@ -173,7 +181,7 @@ export function Actions() {
       <div className="action-grid">
         {displayed.map((action) => (
           <article className="card" key={action.id}>
-            <Photo action={action} />
+            <Photo image={action} />
             <div className="card-body">
               <p className="meta">{[action.committee, action.location].filter(Boolean).join(' · ')}</p>
               <h2>{action.title}</h2>
