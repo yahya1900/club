@@ -13,32 +13,31 @@ export default function HomeTeam() {
   const hasRoster = teamMembers.length > 0
   const entries = hasRoster ? teamMembers : teamGroups
   const count = entries.length
+  const rotatable = count > 1
   const activeIndex = ((turn % count) + count) % count
   const active = entries[activeIndex]
+  const half = Math.floor(count / 2)
   const angle = 360 / count
-  // Taller cards need more space between faces on the vertical orbit.
-  const radius = count === 1 ? 0 : Math.max(1.05, 0.9 / Math.tan(Math.PI / count))
+  const radius = rotatable ? Math.max(0.7, 0.78 / Math.tan(Math.PI / count)) : 0
 
   function move(direction) {
     setTurn((previous) => previous + direction)
   }
 
-  function selectProfile(index) {
-    const offset = index - activeIndex
-    const half = Math.floor(count / 2)
-    move((offset + count + half) % count - half)
+  function profileOffset(index) {
+    return (index - activeIndex + count + half) % count - half
   }
 
   function handleKey(event) {
     const previous = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
     const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-    if (count < 2 || (!previous && !next)) return
+    if (!rotatable || (!previous && !next)) return
     event.preventDefault()
     move(next ? 1 : -1)
   }
 
   function startDrag(event) {
-    if (count < 2 || !event.isPrimary || event.button !== 0) return
+    if (!rotatable || !event.isPrimary || event.button !== 0) return
     const profile = event.target.closest('[data-profile]')?.dataset.profile
     pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, profile }
     event.currentTarget.setPointerCapture(event.pointerId)
@@ -50,12 +49,10 @@ export default function HomeTeam() {
     pointer.current = null
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    const horizontal = Math.abs(dx) >= Math.abs(dy)
-    const distance = horizontal ? dx : dy
-    if (Math.abs(distance) >= 35 && (horizontal || event.pointerType === 'mouse')) {
-      move(distance < 0 ? 1 : -1)
+    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) {
+      move(dx < 0 ? 1 : -1)
     } else if (start.profile !== undefined && Math.hypot(dx, dy) < 8) {
-      selectProfile(Number(start.profile))
+      move(profileOffset(Number(start.profile)))
     }
   }
 
@@ -65,63 +62,58 @@ export default function HomeTeam() {
         <div className="team-heading">
           <h2 id="team-heading">L’équipe du BDE</h2>
           <p>{hasRoster
-            ? 'Les membres du bureau et des comités qui font vivre les projets de la faculté.'
-            : 'Découvre le bureau et les quatre comités du BDE. Les portraits des membres seront ajoutés à la galerie.'}</p>
-          {count > 1 && <p className="team-hint" id="team-instructions">Balaye vers la gauche ou la droite, ou utilise les flèches du clavier.</p>}
+            ? 'Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.'
+            : 'Le bureau coordonne quatre comités qui organisent des activités solidaires, sportives, scientifiques et interculturelles.'}</p>
         </div>
-        <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-label="Profils de l’équipe">
+        <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-labelledby="team-heading">
           <div
             className="team-stage"
-            data-rotatable={count > 1}
-            tabIndex={count > 1 ? 0 : undefined}
+            data-rotatable={rotatable}
+            tabIndex={rotatable ? 0 : undefined}
             role="group"
             aria-label="Galerie de profils"
-            aria-describedby={count > 1 ? 'team-instructions' : undefined}
-            aria-keyshortcuts={count > 1 ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
+            aria-describedby={rotatable ? 'team-instructions' : undefined}
+            aria-keyshortcuts={rotatable ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
             style={{ '--radius-factor': radius }}
             onKeyDown={handleKey}
             onPointerDown={startDrag}
             onPointerUp={finishDrag}
             onLostPointerCapture={() => { pointer.current = null }}
           >
-            <ul className="team-orbit" role="list" style={{ '--rotation': `${turn * angle}deg` }}>
-              {entries.map(({ id, name, role, photo, emblem }, index) => {
-                const isActive = index === activeIndex
-                const relativeAngle = ((index - activeIndex) * angle + 540) % 360 - 180
-                const tilt = Math.sign(relativeAngle) * Math.min(105, Math.abs(relativeAngle) * 0.74)
-                const offset = 0.25 * Math.sin(relativeAngle * Math.PI / 180)
+            <ul className="team-orbit" aria-hidden="true" style={{ '--rotation': `${-turn * angle}deg` }}>
+              {entries.map(({ id, name, photo, emblem }, index) => {
+                const offset = profileOffset(index)
+                const relativeAngle = offset * angle
+                const tilt = -Math.sign(relativeAngle) * Math.min(90, Math.abs(relativeAngle) * 0.72)
                 return (
                   <li
-                    className="card team-card"
+                    className="team-portrait"
                     key={id}
-                    aria-hidden={!isActive}
-                    data-current={isActive}
+                    data-current={index === activeIndex}
+                    data-distant={Math.abs(offset) > 1}
                     data-profile={index}
                     style={{
-                      '--face-angle': `${-index * angle}deg`,
+                      '--face-angle': `${index * angle}deg`,
                       '--face-tilt': `${tilt}deg`,
-                      '--face-offset': offset,
                     }}
                   >
-                    <div className="team-portrait">
-                      {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (
-                        <span className="team-avatar" aria-hidden="true">
-                          {emblem
-                            ? <img src={emblem} alt="" width="64" height="64" loading="lazy" decoding="async" draggable="false" />
-                            : name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
-                        </span>
-                      )}
-                    </div>
-                    <div className="team-caption">
-                      <h3>{name}</h3>
-                      <p>{role}</p>
-                    </div>
+                    {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (
+                      <span className="team-avatar">
+                        {emblem
+                          ? <img src={emblem} alt="" width="128" height="128" loading="lazy" decoding="async" draggable="false" />
+                          : name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
+                      </span>
+                    )}
                   </li>
                 )
               })}
             </ul>
           </div>
-          {count > 1 && <span className="team-announcement" aria-live="polite" aria-atomic="true">{active.name}, {active.role}.</span>}
+          <div className="team-caption" aria-live={rotatable ? 'polite' : undefined} aria-atomic="true">
+            <h3>{active.name}</h3>
+            <p>{active.role}</p>
+          </div>
+          {rotatable && <p className="team-hint" id="team-instructions">Faites glisser les profils ou utilisez les flèches du clavier.</p>}
         </div>
       </div>
     </section>

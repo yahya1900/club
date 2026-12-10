@@ -12,14 +12,14 @@ export const actions = [
     committee: 'DentAid',
     location: 'Errachidia',
     title: 'Caravane dentaire à Errachidia',
-    description: 'Lire le récit complet de l’action et le rôle des bénévoles.',
+    description: 'À Errachidia, les soins dentaires s’appuient sur un travail collectif. Les bénévoles accueillent les patients, préparent le matériel et accompagnent le déroulement de la journée.',
     alt: 'Participants à la caravane DentAid réunis devant le bâtiment à Errachidia',
   },
   {
     id: 'sensibilisation',
     committee: 'DentAid',
     title: 'Sensibilisation à la santé bucco-dentaire',
-    description: 'Ateliers par le dessin et animations éducatives auprès des enfants.',
+    description: 'Le dessin et les jeux donnent aux enfants un point de départ pour parler de santé bucco-dentaire. Les bénévoles s’appuient sur ces activités pour rendre le sujet accessible.',
     alt: 'Enfants autour d’une table de dessin pendant un atelier de sensibilisation',
   },
   {
@@ -27,7 +27,7 @@ export const actions = [
     committee: 'Dentamine',
     location: 'Rabat',
     title: 'Semaine d’intégration',
-    description: 'Jeux de société, chasse au trésor, atelier de bijoux et soirée traditionnelle.',
+    description: 'Pendant leurs premiers jours à la faculté, les étudiants font connaissance autour de jeux de société et d’une chasse au trésor. Les activités en groupe facilitent les premières rencontres.',
     alt: 'Photo de groupe prise pendant la semaine d’intégration de Dentamine',
   },
   {
@@ -35,21 +35,21 @@ export const actions = [
     committee: 'Dentamine',
     location: 'Plage des Oudayas, Rabat',
     title: 'Sortie à la plage des Oudayas',
-    description: 'Moment de cohésion et d’activités sportives en bord de mer.',
+    description: 'Dentamine propose une sortie à la plage des Oudayas. Cette excursion donne aux étudiants l’occasion de se retrouver en plein air et de partager un moment hors du campus.',
     alt: 'La plage des Oudayas à Rabat lors de la sortie de Dentamine',
   },
   {
     id: 'forum',
     committee: 'Dentelligence',
     title: 'Forum scientifique et compétition de débat',
-    description: 'Échanges académiques, jeu culturel « Le Maillon faible » et joutes oratoires.',
+    description: 'Le forum associe un jeu culturel, « Le Maillon faible », à une compétition de débat. Les étudiants y mettent leurs connaissances à l’épreuve et s’exercent à argumenter à l’oral.',
     alt: 'Étudiants à une table pendant la compétition de débat de Dentelligence',
   },
   {
     id: 'cultures',
     committee: 'DentaBridge',
     title: 'Rencontres cultures et traditions',
-    description: 'Partage interculturel entre étudiants autour des traditions de chacun.',
+    description: 'Les étudiants présentent des tenues et des traditions qui leur tiennent à cœur. La rencontre permet d’en apprendre davantage sur les cultures représentées à la faculté.',
     alt: 'Participants en tenues traditionnelles autour d’une table lors des rencontres de DentaBridge',
   },
 ]
@@ -58,20 +58,20 @@ export const featuredAction = actions[0]
 
 export const errachidiaStory = {
   title: 'Avec DentAid, en caravane à Errachidia',
-  description: 'Récit d’une journée d’engagement étudiant au service de la santé bucco-dentaire.',
+  description: 'À Errachidia, DentAid réunit des étudiants autour des soins dentaires et du bénévolat. De l’accueil des patients à la préparation du matériel, chacun contribue au déroulement de la caravane.',
   caption: 'L’équipe de la caravane médico-humanitaire DentAid à Errachidia.',
   sections: [
     {
       title: 'Accueillir les patients',
-      text: 'Dès l’ouverture du site, les étudiants bénévoles assurent l’accueil des habitants venus consulter. Ils orientent chaque personne vers les postes de soins, recueillent les informations nécessaires et veillent à ce que l’attente se déroule dans le calme et l’écoute.',
+      text: 'L’accueil est le premier contact entre les patients et l’équipe de la caravane. Les bénévoles reçoivent les personnes venues consulter et les accompagnent vers les postes de soins.',
     },
     {
       title: 'Préparer le matériel',
-      text: 'En amont et entre chaque passage, les équipes logistiques organisent les plateaux techniques, vérifient la disponibilité des consommables et préparent les espaces de stérilisation afin que les soins s’enchaînent sans interruption.',
+      text: 'Une partie du travail se fait en coulisses. La préparation du matériel permet à l’équipe de soins de disposer de ce dont elle a besoin pour recevoir les patients.',
     },
     {
       title: 'Accompagner le déroulement de la journée',
-      text: 'Tout au long de la journée, les bénévoles assurent la liaison entre les différents postes, accompagnent les enfants et leurs familles avec des conseils d’hygiène adaptés, et veillent au bon rangement du matériel en fin de mission.',
+      text: 'Au fil des consultations, les bénévoles appuient les équipes qui assurent les soins. Cette répartition des tâches donne aux étudiants plusieurs façons de participer à une action de solidarité auprès des habitants.',
     },
   ],
 }

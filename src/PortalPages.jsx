@@ -45,7 +45,10 @@ export function Home() {
           <div className="hero-copy" data-enter>
             <p className="hero-faculty">Faculté de médecine dentaire de Rabat</p>
             <h1>Bureau des <em>étudiants</em></h1>
-            <p className="hero-intro">Au BDE FMDR, la vie à la faculté se prolonge après les cours. On y trouve des camarades avec qui monter un projet, préparer un événement ou donner de son temps lors d’une action solidaire.</p>
+            <div className="hero-intro">
+              <p>Le BDE FMDR réunit les étudiants autour de projets sur le campus et sur le terrain.</p>
+              <p>De la semaine d’intégration aux caravanes dentaires, ses quatre comités proposent des activités pour faire connaissance, s’engager et partager ses connaissances.</p>
+            </div>
             <div className="hero-links">
               <Link to="/nos-comites" className="button">Découvrir les comités <Arrow /></Link>
               <a href="#equipe" className="hero-team-link">Rencontrer l’équipe <span aria-hidden="true">↓</span></a>
@@ -61,7 +64,7 @@ export function Home() {
         <div className="section-heading">
           <div>
             <h2 id="home-committees">Les quatre comités du bureau</h2>
-            <p>Tu as envie de faire du bénévolat, d’organiser une sortie, de débattre ou de découvrir d’autres cultures ? Les quatre comités te donnent chacun une façon de t’impliquer.</p>
+            <p>Chaque comité organise ses propres activités, des rencontres de rentrée aux missions solidaires, en passant par les débats et les échanges interculturels.</p>
           </div>
           <Link to="/nos-comites" className="text-link">Explorer tous les comités <Arrow /></Link>
         </div>
@@ -83,9 +86,19 @@ export function Home() {
           <div className="field-feature-copy">
             <p className="meta">DentAid · Errachidia</p>
             <h2 id="featured-story">{errachidiaStory.title}</h2>
-            <p>Une caravane dentaire se prépare en équipe. À Errachidia, les bénévoles accueillent les familles, organisent le matériel et aident à orienter les patients entre les postes de soins.</p>
+            <p>{errachidiaStory.description}</p>
             <Link className="text-link" to={actionLink({ action: featuredAction.id })}>Lire le récit <Arrow /></Link>
           </div>
+        </div>
+      </section>
+      <section className="shell section home-engagement" aria-labelledby="engagement-heading">
+        <div>
+          <h2 id="engagement-heading">Participer à la vie du BDE</h2>
+          <p>Pour rejoindre un comité, écrivez au bureau et indiquez les activités qui vous intéressent. Les associations, entreprises et institutions peuvent aussi proposer une collaboration autour d’un projet.</p>
+        </div>
+        <div className="engagement-links">
+          <Link className="button" to="/contact">Écrire au bureau <Arrow /></Link>
+          <Link className="text-link" to="/partenariats">Proposer un partenariat <Arrow /></Link>
         </div>
       </section>
     </>
@@ -95,7 +108,7 @@ export function Home() {
 export function Committees() {
   return (
     <section className="shell section">
-      <PageIntro title="Nos comités">Chaque comité réunit des étudiants autour d’un domaine différent. Parcours leurs actions pour découvrir les projets qui se préparent sur le campus et sur le terrain.</PageIntro>
+      <PageIntro title="Nos comités">Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.</PageIntro>
       <div className="committee-grid">
         {committees.map((committee) => (
           <article className="card" key={committee.name}>
@@ -108,8 +121,11 @@ export function Committees() {
                   <h2>{committee.name}</h2>
                 </div>
               </div>
-              <p className="card-description">{committee.description}</p>
-              <Link className="text-link" to={actionLink({ comite: committee.name })} aria-label={`Voir les actions de ${committee.name}`}>Voir ses actions <Arrow /></Link>
+              <div className="committee-copy card-description">
+                <p>{committee.description}</p>
+                <p>{committee.activities}</p>
+              </div>
+              <Link className="text-link" to={actionLink({ comite: committee.name })} aria-label={`Voir les actions de ${committee.name}`}>Voir les actions <Arrow /></Link>
             </div>
           </article>
         ))}
@@ -158,25 +174,27 @@ function ActionStory({ committee }) {
 
 export function Actions() {
   const [params, setParams] = useSearchParams()
-  const committee = committees.find(({ name }) => name === params.get('comite'))?.name ?? ''
+  const committee = committees.find(({ name }) => name === params.get('comite'))
+  const selected = committee?.name ?? ''
 
   if (params.get('action') === featuredAction.id) {
-    return <ActionStory committee={committee} />
+    return <ActionStory committee={selected} />
   }
 
-  const displayed = committee ? actions.filter((action) => action.committee === committee) : actions
+  const displayed = committee ? actions.filter((action) => action.committee === selected) : actions
   const filters = [{ name: 'Toutes', value: '' }, ...committees.map(({ name }) => ({ name, value: name }))]
 
   return (
     <section className="shell section">
-      <PageIntro title="Nos actions">Des premiers jours à la faculté aux caravanes dentaires, retrouve en images les projets des quatre comités du BDE FMDR.</PageIntro>
+      <PageIntro title="Nos actions">Retrouvez en images les projets des quatre comités, des premières rencontres à la faculté aux missions dentaires sur le terrain.</PageIntro>
       <div className="filters" role="group" aria-label="Filtrer les actions par comité">
         {filters.map(({ name, value }) => (
-          <button key={name} type="button" aria-pressed={committee === value} onClick={() => {
-            if (committee !== value) setParams(value ? { comite: value } : {})
+          <button key={name} type="button" aria-pressed={selected === value} onClick={() => {
+            if (selected !== value) setParams(value ? { comite: value } : {})
           }}>{name}</button>
         ))}
       </div>
+      {committee && <p className="action-context">{committee.summary}</p>}
       <p className="action-count" role="status">
         {displayed.length} {displayed.length === 1 ? 'action affichée' : 'actions affichées'}
       </p>
@@ -189,7 +207,7 @@ export function Actions() {
               <h2>{action.title}</h2>
               <p className="card-description">{action.description}</p>
               {action === featuredAction && (
-                <Link className="text-link" to={actionLink({ ...(committee && { comite: committee }), action: action.id })}>
+                <Link className="text-link" to={actionLink({ ...(selected && { comite: selected }), action: action.id })}>
                   Ouvrir le récit <Arrow />
                 </Link>
               )}
