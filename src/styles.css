@@ -188,16 +188,16 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .team-heading { display: grid; justify-items: center; gap: .65rem; }
 .team-heading h2 { font-size: clamp(2rem, 4vw, 3.35rem); text-wrap: balance; }
 .team-heading p { max-width: 53ch; color: var(--muted); text-wrap: pretty; }
-.team-carousel { width: min(100%, 48rem); min-width: 0; }
+.team-carousel { width: 100%; min-width: 0; }
 .team-stage {
-  --portrait-width: clamp(6rem, 30vw, 12.75rem);
+  --portrait-width: clamp(5.125rem, 26vw, 19rem);
   --team-radius: calc(var(--portrait-width) * var(--radius-factor));
   --team-turn-duration: .62s cubic-bezier(.23, .72, .25, 1);
   display: grid;
   place-items: center;
-  padding-block: .35rem;
+  padding-block: calc(var(--portrait-width) * .27) .35rem;
   overflow: clip;
-  perspective: 54rem;
+  perspective: calc(var(--portrait-width) * 5);
   touch-action: pan-y pinch-zoom;
   user-select: none;
 }
@@ -217,17 +217,26 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 }
 .team-portrait {
   --face-scale: .82;
+  --face-inset: 0px;
   grid-area: 1 / 1;
   display: grid;
   place-items: center;
   aspect-ratio: 1;
-  opacity: .73;
+  border-radius: 50%;
+  opacity: .84;
   backface-visibility: hidden;
-  transform: rotateY(var(--face-angle)) translateZ(var(--team-radius)) rotateY(var(--face-tilt)) scale(var(--face-scale));
+  transform:
+    rotateY(var(--face-angle)) translateZ(var(--team-radius)) rotateY(var(--face-tilt))
+    translate(var(--face-inset), calc(var(--portrait-width) * var(--face-lift))) scale(var(--face-scale));
   transition: transform var(--team-turn-duration), opacity .35s ease;
 }
 .team-portrait[data-current='false'] { cursor: pointer; }
 .team-portrait[data-current='true'] { --face-scale: 1; opacity: 1; }
+.team-portrait[data-rear='true'] {
+  --face-scale: .75;
+  --face-inset: calc(var(--portrait-width) * -.35);
+  opacity: .58;
+}
 .team-portrait[data-distant='true'] { opacity: 0; pointer-events: none; }
 .team-photo {
   width: 100%;
@@ -239,7 +248,7 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .team-avatar {
   display: grid;
   place-items: center;
-  width: 82%;
+  width: 88%;
   aspect-ratio: 1;
   color: var(--accent);
   font-size: clamp(1.55rem, 4vw, 2.75rem);

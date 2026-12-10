@@ -18,7 +18,9 @@ export default function HomeTeam() {
   const active = entries[activeIndex]
   const half = Math.floor(count / 2)
   const angle = 360 / count
-  const radius = rotatable ? Math.max(0.7, 0.78 / Math.tan(Math.PI / count)) : 0
+  const radius = rotatable ? 1.45 / Math.sin(Math.min(angle, 120) * Math.PI / 180) : 0
+  // Keep the fourth visible profile near the far side of the orbit.
+  const rearOffset = count === 4 ? -half : Math.round(count * 0.4)
 
   function move(direction) {
     setTurn((previous) => previous + direction)
@@ -83,18 +85,23 @@ export default function HomeTeam() {
             <ul className="team-orbit" aria-hidden="true" style={{ '--rotation': `${-turn * angle}deg` }}>
               {entries.map(({ id, name, photo, emblem }, index) => {
                 const offset = profileOffset(index)
+                const distant = Math.abs(offset) > 1
+                const rear = distant && offset === rearOffset
                 const relativeAngle = offset * angle
-                const tilt = -Math.sign(relativeAngle) * Math.min(90, Math.abs(relativeAngle) * 0.72)
+                const tilt = -relativeAngle * 0.86
+                const lift = -0.34 * (1 - Math.cos(relativeAngle * Math.PI / 180))
                 return (
                   <li
                     className="team-portrait"
                     key={id}
                     data-current={index === activeIndex}
-                    data-distant={Math.abs(offset) > 1}
+                    data-rear={rear}
+                    data-distant={distant && !rear}
                     data-profile={index}
                     style={{
                       '--face-angle': `${index * angle}deg`,
                       '--face-tilt': `${tilt}deg`,
+                      '--face-lift': lift,
                     }}
                   >
                     {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (
