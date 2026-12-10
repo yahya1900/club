@@ -55,3 +55,7 @@ Node sert l’application compilée et l’API sur le même port. Par défaut, l
 ## Visuels
 
 Les photos et les emblèmes de `public/images` proviennent des fiches de présentation du BDE FMDR.
+
+## Équipe publique
+
+Ajoutez les personnes à la liste `teamMembers` dans [src/content.js](src/content.js). Chaque entrée contient un `id` unique, un `name` et un `role`. Le champ `photo` est facultatif et peut pointer vers une image dans `public/images`, par exemple `/images/equipe/portrait.jpg`. La section Équipe et son lien sur l’accueil apparaissent dès le premier profil ajouté.

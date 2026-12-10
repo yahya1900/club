@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
+import { Actions, Arrow, Committees, Home, PageIntro } from './PortalPages.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
 import AdminPage, { adminNavigation } from './AdminPage.jsx'
 import { LanguageSwitcher, useLocale } from './i18n.jsx'
@@ -18,14 +18,7 @@ const navigation = [
   { path: '/contact', label: 'Contact' },
 ]
 
-function NavigationLinks({ onNavigate }) {
-  const { t } = useLocale()
-  return navigation.map(({ path, label }) => (
-    <NavLink key={path} to={path} end className={path === '/contact' ? 'nav-contact' : undefined} onClick={onNavigate}>
-      {t(label)}
-    </NavLink>
-  ))
-}
+const [home, committees, actions, partnerships, contact] = navigation
 
 function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick }) {
   const { t } = useLocale()
@@ -45,14 +38,42 @@ function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClic
 function Header() {
   const { t } = useLocale()
   const [menuOpen, setMenuOpen] = useState(false)
+  const header = useRef(null)
   const menuButton = useRef(null)
+  const menu = useRef(null)
 
   function closeMenu() {
     setMenuOpen(false)
   }
 
+  useEffect(() => {
+    if (!menuOpen) return
+    function closeOutside(event) {
+      if (!header.current?.contains(event.target)) closeMenu()
+    }
+    document.addEventListener('pointerdown', closeOutside)
+    return () => document.removeEventListener('pointerdown', closeOutside)
+  }, [menuOpen])
+
+  useLayoutEffect(() => {
+    if (!menuOpen) return
+    const media = gsap.matchMedia()
+    media.add('(max-width: 1060px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.from(menu.current, { opacity: 0, y: -6, duration: .22, ease: 'power2.out', clearProps: 'opacity,transform' })
+    })
+    return () => media.revert()
+  }, [menuOpen])
+
+  function handleNavigate(event) {
+    if (menuOpen && event.currentTarget.getAttribute('aria-current') === 'page') {
+      menuButton.current.focus()
+    }
+    closeMenu()
+  }
+
   return (
     <header
+      ref={header}
       className="site-header"
       onBlur={(event) => {
         if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) closeMenu()
@@ -66,9 +87,7 @@ function Header() {
     >
       <div className="shell header-inner">
         <Brand onClick={closeMenu} />
-        <div className="public-header-controls">
-          <LanguageSwitcher />
-          <button
+        <button
           ref={menuButton}
           type="button"
           className="menu-toggle"
@@ -78,16 +97,20 @@ function Header() {
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span className="menu-icon" aria-hidden="true" />
-          </button>
-        </div>
-        <nav id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
-          <NavigationLinks onNavigate={(event) => {
-            if (menuOpen && event.currentTarget.getAttribute('aria-current') === 'page') {
-              menuButton.current.focus()
-            }
-            closeMenu()
-          }} />
+          <span aria-hidden="true">{t('Menu')}</span>
+        </button>
+        <nav ref={menu} id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
+          {navigation.map(({ path, label }) => (
+            <NavLink key={path} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
+              {t(label)}
+              <span className="mobile-nav-arrow"><Arrow /></span>
+            </NavLink>
+          ))}
         </nav>
+        <div className="public-header-controls">
+          <LanguageSwitcher />
+          <NavLink className="button header-contact" to={contact.path} end>{t(contact.label)} <Arrow /></NavLink>
+        </div>
       </div>
     </header>
   )
@@ -98,8 +121,29 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <Brand description="Bureau des étudiants de la Faculté de médecine dentaire de Rabat" />
-        <nav className="footer-nav" aria-label={t('Liens de pied de page')}><NavigationLinks /></nav>
+        <div className="footer-brand">
+          <Brand description="Bureau des étudiants" />
+          <p>{t('Quatre comités organisent des activités sur le campus et des projets de terrain.')}</p>
+        </div>
+        <nav className="footer-nav" aria-labelledby="footer-explore">
+          <h2 id="footer-explore">{t('Explorer le site')}</h2>
+          <ul>
+            {[home, committees, actions].map(({ path, label }) => (
+              <li key={path}><NavLink to={path} end>{t(label)}</NavLink></li>
+            ))}
+          </ul>
+        </nav>
+        <nav className="footer-nav footer-contact" aria-labelledby="footer-contact">
+          <h2 id="footer-contact">{t('Nous contacter')}</h2>
+          <ul>
+            <li><Link className="footer-contact-button" to={contact.path}>{t('Écrire au bureau')} <Arrow /></Link></li>
+            <li><Link to={partnerships.path}>{t('Proposer un partenariat')} <Arrow /></Link></li>
+          </ul>
+        </nav>
+      </div>
+      <div className="shell footer-bottom">
+        <span>{t('Rabat, Maroc')}</span>
+        <a href="#contenu">{t('Haut de page')} <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
   )

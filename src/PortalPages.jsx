@@ -1,6 +1,6 @@
 import { Link, useSearchParams } from 'react-router-dom'
 import { committees } from '../shared/committees.js'
-import { actions, errachidiaStory, featuredAction, studentLifePhoto } from './content.js'
+import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamMembers } from './content.js'
 import HomeTeam from './HomeTeam.jsx'
 import { useLocale } from './i18n.jsx'
 
@@ -54,7 +54,11 @@ export function Home() {
             </div>
             <div className="hero-links" data-hero-copy>
               <Link to="/nos-comites" className="button">{t('Découvrir les comités')} <Arrow /></Link>
-              <a href="#equipe" className="hero-team-link">{t('Rencontrer l’équipe')} <span aria-hidden="true">↓</span></a>
+              {teamMembers.length > 0 ? (
+                <a href="#equipe" className="hero-team-link">{t('Rencontrer l’équipe')} <span aria-hidden="true">↓</span></a>
+              ) : (
+                <Link to={actionsPath} className="hero-team-link">{t('Voir les actions')} <Arrow /></Link>
+              )}
             </div>
           </div>
           <figure className="hero-photo" data-hero-photo>
@@ -105,7 +109,7 @@ export function Home() {
           </div>
         </div>
       </section>
-      <HomeTeam />
+      {teamMembers.length > 0 && <HomeTeam members={teamMembers} />}
       <section className="shell section home-engagement" aria-labelledby="engagement-heading" data-reveal>
         <div>
           <h2 id="engagement-heading">{t('Participer à la vie du BDE')}</h2>

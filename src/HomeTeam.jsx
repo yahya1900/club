@@ -1,23 +1,14 @@
 import { useRef, useState } from 'react'
-import { committees } from '../shared/committees.js'
-import { teamMembers } from './content.js'
 import { useLocale } from './i18n.jsx'
 
-const teamGroups = [
-  { id: 'bureau', name: 'Bureau du BDE', role: 'Coordination', emblem: '/images/bde-fmdr.png' },
-  ...committees.map(({ name, category, logo }) => ({ id: name, name, role: category, emblem: logo })),
-]
-
-export default function HomeTeam() {
+export default function HomeTeam({ members }) {
   const { t } = useLocale()
   const [turn, setTurn] = useState(0)
   const pointer = useRef(null)
-  const hasRoster = teamMembers.length > 0
-  const entries = hasRoster ? teamMembers : teamGroups
-  const count = entries.length
+  const count = members.length
   const rotatable = count > 1
   const activeIndex = ((turn % count) + count) % count
-  const active = entries[activeIndex]
+  const active = members[activeIndex]
   const half = Math.floor(count / 2)
   const angle = 360 / count
   const radius = rotatable ? 1.45 / Math.sin(Math.min(angle, 120) * Math.PI / 180) : 0
@@ -65,9 +56,7 @@ export default function HomeTeam() {
       <div className="shell section team-layout">
         <div className="team-heading">
           <h2 id="team-heading">{t('L’équipe du BDE')}</h2>
-          <p>{t(hasRoster
-            ? 'Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.'
-            : 'Le bureau coordonne quatre comités qui organisent des activités solidaires, sportives, scientifiques et interculturelles.')}</p>
+          <p>{t('Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.')}</p>
         </div>
         <div className="team-carousel" role="group" aria-roledescription={t('carrousel')} aria-labelledby="team-heading">
           <div
@@ -85,7 +74,7 @@ export default function HomeTeam() {
             onLostPointerCapture={() => { pointer.current = null }}
           >
             <ul className="team-orbit" aria-hidden="true" style={{ '--rotation': `${-turn * angle}deg` }}>
-              {entries.map(({ id, name, photo, emblem }, index) => {
+              {members.map(({ id, name, photo }, index) => {
                 const offset = profileOffset(index)
                 const distant = Math.abs(offset) > 1
                 const rear = distant && offset === rearOffset
@@ -108,9 +97,7 @@ export default function HomeTeam() {
                   >
                     {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (
                       <span className="team-avatar">
-                        {emblem
-                          ? <img src={emblem} alt="" width="128" height="128" loading="lazy" decoding="async" draggable="false" />
-                          : name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
+                        {name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
                       </span>
                     )}
                   </li>
@@ -119,7 +106,7 @@ export default function HomeTeam() {
             </ul>
           </div>
           <div className="team-caption" aria-live={rotatable ? 'polite' : undefined} aria-atomic="true">
-            <h3>{hasRoster ? active.name : t(active.name)}</h3>
+            <h3>{active.name}</h3>
             <p>{t(active.role)}</p>
           </div>
           {rotatable && <>
