@@ -4,6 +4,18 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "routes": [
+    {
+      "src": "/.*",
+      "headers": {
+        "Content-Security-Policy": "default-src 'none'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' blob:; connect-src 'self'",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
+        "X-Frame-Options": "DENY"
+      },
+      "continue": true
+    },
+    { "src": "/api/gateway(?:/.*)?$", "status": 404 },
+    { "src": "/api(?:/.*)?$", "has": [{ "type": "query", "key": "__bde_route" }], "status": 404 },
     { "src": "/api(?:/(.*))?$", "dest": "/api/gateway?__bde_route=$1" },
     { "handle": "filesystem" },
     { "src": "/.*", "dest": "/index.html" }

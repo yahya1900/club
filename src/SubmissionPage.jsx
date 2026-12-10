@@ -1,8 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
+import { CircleCheck, Send } from 'lucide-react'
 import { committees, wholeBde } from '../shared/committees.js'
-import { rules, validateSubmission } from '../shared/form-rules.js'
-import { Arrow, PageIntro } from './PortalPages.jsx'
+import { validateSubmission } from '../shared/form-rules.js'
+import { Arrow, GlassButton, GlassIcon, GlassLink, GlassSelect } from './Glass.jsx'
+import { PageIntro, Photo } from './PortalPages.jsx'
+import { featuredAction } from './content.js'
 import { useLocale } from './i18n.jsx'
 
 const forms = {
@@ -29,7 +32,7 @@ const forms = {
 const validationMessage = 'Veuillez vérifier les champs indiqués avant l’envoi.'
 const networkMessage = 'L’envoi a échoué. Veuillez réessayer dans quelques instants.'
 
-function Field({ name, label, error, limit, multiline, options, ...props }) {
+function Field({ name, label, error, multiline, options, ...props }) {
   const id = `submission-${name}`
   const inputProps = {
     ...props,
@@ -44,11 +47,11 @@ function Field({ name, label, error, limit, multiline, options, ...props }) {
     <div className="field">
       <label htmlFor={id}>{label}</label>
       {options ? (
-        <select {...inputProps}>{options}</select>
+        <GlassSelect {...inputProps}>{options}</GlassSelect>
       ) : multiline ? (
-        <textarea {...inputProps} maxLength={limit} rows={5} />
+        <textarea {...inputProps} rows={5} />
       ) : (
-        <input {...inputProps} maxLength={limit} />
+        <input {...inputProps} />
       )}
       {error && <p id={`${id}-error`} className="field-error">{error}</p>}
     </div>
@@ -66,8 +69,10 @@ export default function SubmissionPage({ type }) {
   const [status, setStatus] = useState('editing')
   const [formVersion, setFormVersion] = useState(0)
   const submission = useRef(null)
+  const idempotencyKey = useRef(null)
   const confirmation = useRef(null)
   const formElement = useRef(null)
+  const invalidField = useRef(null)
 
   useEffect(() => () => submission.current?.abort(), [])
 
@@ -79,11 +84,16 @@ export default function SubmissionPage({ type }) {
     if (formVersion > 0) formElement.current?.querySelector('input')?.focus()
   }, [formVersion])
 
+  useLayoutEffect(() => {
+    if (!invalidField.current) return
+    formElement.current?.elements.namedItem(invalidField.current)?.focus()
+    invalidField.current = null
+  }, [errors])
+
   function showErrors(fieldErrors) {
+    invalidField.current = Object.keys(fieldErrors)[0]
     setErrors(fieldErrors)
     setNotice(validationMessage)
-    const firstField = Object.keys(fieldErrors)[0]
-    formElement.current?.elements.namedItem(firstField)?.focus()
   }
 
   async function handleSubmit(event) {
@@ -97,6 +107,7 @@ export default function SubmissionPage({ type }) {
     }
 
     const request = new AbortController()
+    idempotencyKey.current ??= globalThis.crypto?.randomUUID?.()
     submission.current = request
     setNotice('')
     setErrors({})
@@ -105,7 +116,10 @@ export default function SubmissionPage({ type }) {
     try {
       const response = await fetch(form.endpoint, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(idempotencyKey.current && { 'Idempotency-Key': idempotencyKey.current }),
+        },
         body: JSON.stringify(data),
         signal: request.signal,
       })
@@ -133,27 +147,26 @@ export default function SubmissionPage({ type }) {
   }
 
   function field(name, props) {
-    return <Field name={name} limit={rules[type][name].max} error={errors[name] && t(errors[name])} {...props}
+    return <Field name={name} error={errors[name] && t(errors[name])} {...props}
       label={t(props.label)} placeholder={props.placeholder && t(props.placeholder)} />
   }
 
-  return (
-    <section className="shell section public-form-page">
-      <PageIntro title={t(form.title)}>{t(form.intro)}</PageIntro>
-      <div className="public-form-layout">
-      <div className="card submission-card" data-enter>
+  const formContent = (
+    <div className="submission-card">
         {status === 'sent' ? (
           <div className="form-status form-success" role="status" ref={confirmation} tabIndex={-1}>
+            <GlassIcon icon={CircleCheck} />
             <h2>{t(form.confirmation)}</h2>
             <p>{t(form.receipt)}</p>
-            <button className="button" type="button" onClick={() => {
+            <GlassButton variant="primary" onClick={() => {
+              idempotencyKey.current = null
               setFormVersion((version) => version + 1)
               setStatus('editing')
-            }}>{t(form.again)}</button>
+            }}>{t(form.again)}</GlassButton>
           </div>
         ) : (
           <form key={formVersion} className="submission-form" ref={formElement} noValidate aria-busy={status === 'sending'} onSubmit={handleSubmit} onChange={(event) => {
-            if (errors[event.target.name]) setErrors({ ...errors, [event.target.name]: '' })
+            if (errors[event.target.name]) setErrors((current) => ({ ...current, [event.target.name]: '' }))
             if (notice) setNotice('')
           }}>
             {notice && <p className="form-status form-error" role="alert">{t(notice)}</p>}
@@ -171,18 +184,62 @@ export default function SubmissionPage({ type }) {
               ],
             }) : field('subject', { label: 'Objet', placeholder: 'Sujet de votre demande' })}
             {isPartnership ? field('proposal', { label: 'Votre proposition', multiline: true, placeholder: 'Décrivez votre projet de soutien ou de collaboration…' }) : field('message', { label: 'Message', multiline: true, placeholder: 'Écrivez votre message au bureau…' })}
-            <button className="button" type="submit" disabled={status === 'sending'}>
-              {t(status === 'sending' ? 'Envoi en cours…' : form.submit)} <Arrow />
-            </button>
+            <GlassButton variant="primary" type="submit" disabled={status === 'sending'}>
+              {t(status === 'sending' ? 'Envoi en cours…' : form.submit)} <Send aria-hidden="true" />
+            </GlassButton>
           </form>
         )}
-      </div>
-      <aside className="public-note public-form-note" data-enter>
+    </div>
+  )
+
+  const note = (
+      <aside className="public-note public-form-note">
         <h2>{t(isPartnership ? 'Préparer votre proposition' : 'Préparer votre message')}</h2>
         <p>{t(isPartnership
           ? 'Pour préparer votre proposition, précisez l’objectif du projet, le soutien proposé et les dates dont vous disposez. Ces détails aideront le bureau à étudier votre demande.'
           : 'Indiquez votre comité ou le sujet qui vous intéresse dans votre message. Cela aide le bureau à comprendre votre demande et à l’orienter.')}</p>
       </aside>
+  )
+
+  return isPartnership ? (
+    <>
+      <section className="partner-hero" data-hero aria-labelledby="partner-title">
+        <div className="shell partner-poster">
+          <div className="partner-poster-copy">
+            <h1 id="partner-title" data-hero-copy>{t('Devenir partenaire')}</h1>
+            <p data-hero-copy>{t(form.intro)}</p>
+            <div data-hero-copy>
+              <GlassLink href="#formulaire-partenariat" variant="light">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
+            </div>
+          </div>
+          <div className="partner-poster-photo" data-hero-photo><Photo image={featuredAction} eager /></div>
+        </div>
+      </section>
+      <section id="formulaire-partenariat" className="shell section partner-workspace" tabIndex={-1}
+        aria-labelledby="partnership-form-title">
+        <div className="partner-form-panel">
+          <h2 id="partnership-form-title">{t(form.title)}</h2>
+          {formContent}
+        </div>
+        {note}
+      </section>
+    </>
+  ) : (
+    <section className="contact-page">
+      <div className="shell section">
+        <div className="contact-panel" data-hero>
+          <div className="contact-visual" data-hero-photo>
+            <picture>
+              <source media="(min-width: 900px)" srcSet="/images/combine-contact-large.webp" />
+              <img src="/images/combine-contact.webp" width="480" height="720" alt="" decoding="async" />
+            </picture>
+          </div>
+          <div className="contact-content" data-hero-copy>
+            <PageIntro title={t(form.title)}>{t(form.intro)}</PageIntro>
+            {formContent}
+          </div>
+        </div>
+        {note}
       </div>
     </section>
   )

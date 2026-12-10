@@ -28,22 +28,22 @@ export function adminError(error) {
   return Object.values(error.fields ?? {})[0] ?? (error.status ? error.message : requestError)
 }
 
-export function useAdminQuery(path, onExpired) {
+export function useAdminQuery(path, onExpired, body) {
   const [version, setVersion] = useState(0)
   const [result, setResult] = useState(null)
 
   useEffect(() => {
     const controller = new AbortController()
-    adminRequest(path, { signal: controller.signal }).then((data) => {
-      if (!controller.signal.aborted) setResult({ path, version, data })
+    adminRequest(path, { signal: controller.signal, body }).then((data) => {
+      if (!controller.signal.aborted) setResult({ path, body, version, data })
     }).catch((error) => {
       if (controller.signal.aborted) return
       if (error.status === 401) return onExpired()
-      setResult({ path, version, error: adminError(error) })
+      setResult({ path, body, version, error: adminError(error) })
     })
     return () => controller.abort()
-  }, [path, version, onExpired])
+  }, [path, body, version, onExpired])
 
-  const current = result?.path === path && result.version === version ? result : null
+  const current = result?.path === path && result.body === body && result.version === version ? result : null
   return { data: current?.data, error: current?.error, reload: () => setVersion((value) => value + 1) }
 }

@@ -45,9 +45,9 @@ export function validateSubmission(type, payload) {
       const number = typeof raw === 'number' ? raw : /^\d+$/.test(value) ? Number(value) : NaN
       if (Number.isInteger(number) && number >= rule.min && number <= rule.max) data[key] = number
       else errors[key] = rule.required
-    } else if (!value || (rule.options && !rule.options.includes(value))) {
+    } else if (!value || /[\u0000\uD800-\uDFFF]/u.test(value) || (rule.options && !rule.options.includes(value))) {
       errors[key] = rule.required
-    } else if (rule.max && value.length > rule.max) {
+    } else if (rule.max && [...value].length > rule.max) {
       errors[key] = `Veuillez saisir ${rule.max} caractères au maximum.`
     } else if (rule.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) {
       errors[key] = rule.required

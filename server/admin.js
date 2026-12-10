@@ -1,12 +1,13 @@
 import { json, Router } from 'express'
 import { adminPassword, memberPhoto, rules, validateSubmission } from '../shared/form-rules.js'
+import { isLoopback, logServiceError } from './security.js'
 
 const sessionCookie = 'bde_admin'
 const memberColumns = 'id,name,email,committee,status,created_at,accepted_at,description,photo_type'
 const memberDetails = `${memberColumns},age,phone,study_year,bde_role,updated_at`
-const parseJson = json({ limit: '32kb' })
+const parseJson = json({ limit: '32kb', inflate: false })
 const maxEncodedPhotoLength = Math.ceil(memberPhoto.maxBytes / 3) * 4
-const parseMember = json({ limit: maxEncodedPhotoLength + 32 * 1024 })
+const parseMember = json({ limit: maxEncodedPhotoLength + 32 * 1024, inflate: false })
 const jpegSignature = Buffer.from('ffd8ff', 'hex')
 const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
 const photoSignatures = {
@@ -30,12 +31,36 @@ function passwordIssue(password) {
 }
 
 function cookieOptions(req) {
-  const local = ['localhost', '127.0.0.1', '::1', '[::1]'].includes(req.hostname)
-  return { path: '/api/admin', httpOnly: true, sameSite: 'strict', secure: req.secure || !local }
+  return {
+    path: '/api/admin',
+    httpOnly: true,
+    sameSite: 'strict',
+    secure: process.env.VERCEL === '1' || req.secure || !isLoopback(req.hostname),
+  }
 }
 
-function setSessionCookie(req, res, session) {
-  res.cookie(sessionCookie, session.access_token, { ...cookieOptions(req), maxAge: Math.min(session.expires_in, 3600) * 1000 })
+function readSessionCookie(req) {
+  const entry = req.headers.cookie?.split(';').map((part) => part.trim())
+    .find((part) => part.startsWith(`${sessionCookie}=`))
+  const token = entry?.slice(sessionCookie.length + 1)
+  return token && /^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/.test(token) ? token : null
+}
+
+function sessionDeadline(verifiedToken) {
+  // Identity and role come from Auth. Read only the lifetime from an already verified token.
+  try {
+    const { exp, iat } = JSON.parse(Buffer.from(verifiedToken.split('.')[1], 'base64url'))
+    if (Number.isSafeInteger(exp) && Number.isSafeInteger(iat)) return Math.min(exp, iat + 3600) * 1000
+  } catch { /* Missing or invalid lifetime. */ }
+  return 0
+}
+
+function sendSession(req, res, user, session, extra) {
+  const expiresAt = sessionDeadline(session.access_token)
+  const maxAge = expiresAt - Date.now()
+  if (maxAge <= 0) return apiUnavailable(res)
+  res.cookie(sessionCookie, session.access_token, { ...cookieOptions(req), maxAge })
+  return res.json({ email: user.email, expiresAt, ...extra })
 }
 
 function memberEmailConflict(res) {
@@ -44,7 +69,7 @@ function memberEmailConflict(res) {
 }
 
 function apiUnavailable(res, operation, error) {
-  if (error) console.error(`Admin ${operation} failed (${error.code || error.name || 'unknown'})`)
+  if (error) logServiceError(`admin ${operation}`, error)
   return res.status(503).json({ message: unavailable })
 }
 
@@ -89,7 +114,16 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     next()
   })
 
-  router.post('/logout', parseJson, (req, res) => {
+  router.post('/logout', parseJson, async (req, res) => {
+    const token = readSessionCookie(req)
+    if (supabase && token) {
+      try {
+        const { error } = await supabase.auth.admin.signOut(token, 'local')
+        if (error && (!error.status || error.status >= 500)) logServiceError('admin logout', error)
+      } catch (error) {
+        logServiceError('admin logout', error)
+      }
+    }
     res.clearCookie(sessionCookie, cookieOptions(req)).json({ ok: true })
   })
 
@@ -109,26 +143,25 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     if (error?.status === 429) return res.status(429).json({ message: 'Trop de tentatives. Réessayez dans quelques instants.' })
     if (error || !data.session || !isAdmin(data.user)) return res.status(401).json({ message: invalidLogin })
 
-    setSessionCookie(req, res, data.session)
-    return res.json({ email: data.user.email })
+    return sendSession(req, res, data.user, data.session)
   })
 
   router.use(async (req, res, next) => {
-    const entry = req.headers.cookie?.split(';').map((part) => part.trim())
-      .find((part) => part.startsWith(`${sessionCookie}=`))
-    const token = entry?.slice(sessionCookie.length + 1)
-    if (!token || !/^[A-Za-z0-9_.-]+$/.test(token)) return res.status(401).json({ message: 'Veuillez vous connecter.' })
+    const token = readSessionCookie(req)
+    if (!token) return res.status(401).json({ message: 'Veuillez vous connecter.' })
 
     const { data, error } = await supabase.auth.getUser(token)
     if (error && (!error.status || error.status >= 500)) return apiUnavailable(res, 'session', error)
-    if (error || !isAdmin(data.user)) {
+    const expiresAt = !error && sessionDeadline(token)
+    if (!expiresAt || expiresAt <= Date.now() || !isAdmin(data.user)) {
       return res.clearCookie(sessionCookie, cookieOptions(req)).status(401).json({ message: 'Veuillez vous reconnecter.' })
     }
     res.locals.admin = data.user
+    res.locals.expiresAt = expiresAt
     next()
   })
 
-  router.get('/session', (req, res) => res.json({ email: res.locals.admin.email }))
+  router.get('/session', (req, res) => res.json({ email: res.locals.admin.email, expiresAt: res.locals.expiresAt }))
 
   router.put('/account', parseJson, async (req, res) => {
     const admin = res.locals.admin
@@ -173,8 +206,9 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     }
     if (error?.status === 429) return res.status(429).json({ message: 'Trop de tentatives. Réessayez dans quelques instants.' })
     if (error) return apiUnavailable(res, 'update own account', error)
-    setSessionCookie(req, res, verification.data.session)
-    return res.json({ email: data.user.email, emailPending: kind === 'email' && data.user.email !== attributes.email })
+    return sendSession(req, res, data.user, verification.data.session, {
+      emailPending: kind === 'email' && data.user.email !== attributes.email,
+    })
   })
 
   router.get('/overview', async (req, res) => {
@@ -220,23 +254,20 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     return res.status(201).json({ ok: true })
   })
 
-  router.get('/members', async (req, res) => {
-    const status = req.query.status ?? 'all'
-    const page = Number(req.query.page ?? 1)
-    const search = req.query.q ?? ''
+  async function listMembers(req, res) {
+    const { status = 'all', page: requestedPage = 1, q = '' } = req.method === 'POST' ? (req.body ?? {}) : req.query
+    const page = typeof requestedPage === 'string' || typeof requestedPage === 'number' ? Number(requestedPage) : NaN
     const start = (page - 1) * pageSize
     if (!['all', ...rules.member.status.options].includes(status) || !Number.isInteger(page) || !Number.isSafeInteger(start + pageSize - 1) || page < 1 ||
-        typeof search !== 'string' || search.length > rules.member.email.max) {
+        typeof q !== 'string' || q.length > rules.member.email.max || /[\u0000\uD800-\uDFFF]/u.test(q) || (req.method !== 'POST' && q)) {
       return res.status(400).json({ message: 'Filtre ou page invalide.' })
     }
 
-    let query = supabase.from('bde_members').select(memberColumns, { count: 'exact' })
+    const search = q.trim()
+    let query = search
+      ? supabase.rpc('search_bde_members', { search_term: search }, { count: 'exact' }).select(memberColumns)
+      : supabase.from('bde_members').select(memberColumns, { count: 'exact' })
     if (status !== 'all') query = query.eq('status', status)
-    if (search.trim()) {
-      const literal = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-      const pattern = `"${literal.replace(/["\\]/g, '\\$&')}"`
-      query = query.or(`name.imatch.${pattern},email.imatch.${pattern}`)
-    }
     const sorted = query.order('created_at', { ascending: false }).order('id', { ascending: false })
     const { data, count, error } = await sorted.range(start, start + pageSize - 1).abortSignal(AbortSignal.timeout(12_000))
     if (start > 0 && error?.code === 'PGRST103') {
@@ -246,7 +277,10 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     }
     if (error) return apiUnavailable(res, 'list members', error)
     return res.json({ members: data, total: count, pageSize })
-  })
+  }
+
+  router.get('/members', listMembers)
+  router.post('/members/search', parseJson, listMembers)
 
   router.get('/members/:id/photo', async (req, res) => {
     const { id } = req.params

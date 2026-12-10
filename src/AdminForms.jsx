@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { ImagePlus } from 'lucide-react'
 import { adminPassword, memberPhoto, rules } from '../shared/form-rules.js'
 import { adminError, adminPaths, adminRequest } from './admin-data.js'
-import { Arrow } from './PortalPages.jsx'
+import { Arrow, GlassButton, GlassIcon, GlassLink, GlassSelect } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
 
 export function AdminLogin({ onLogin, startupError }) {
@@ -38,7 +38,7 @@ export function AdminLogin({ onLogin, startupError }) {
           <label className="field">{t('Mot de passe')}
             <input name="password" type="password" autoComplete="current-password" maxLength={1024} required />
           </label>
-          <button className="button" type="submit" disabled={busy}>{t(busy ? 'Connexion en cours…' : 'Se connecter')} <Arrow /></button>
+          <GlassButton variant="primary" type="submit" disabled={busy}>{t(busy ? 'Connexion en cours…' : 'Se connecter')} <Arrow /></GlassButton>
         </form>
       </div>
       <img src="/images/vie-etudiante.jpg" className="admin-login-photo" alt="" width="1152" height="1536" />
@@ -134,9 +134,9 @@ export function MemberForm({ member, onExpired }) {
       {error && <p className="form-status form-error" id="member-form-error" role="alert">{t(adminError(error))}</p>}
       {saved && <div className="form-status form-success" role="status">
         <p>{t(record ? 'La fiche de {name} a été mise à jour.' : '{name} a été ajouté à l’annuaire.', saved)}</p>
-        <Link className="admin-inline-link" to={saved.pending ? adminPaths.pending : adminPaths.directory}>
+        <GlassLink to={saved.pending ? adminPaths.pending : adminPaths.directory}>
           {t(saved.pending ? 'Voir les dossiers à valider' : 'Voir l’annuaire')} <Arrow />
-        </Link>
+        </GlassLink>
       </div>}
       <div className="admin-member-form-grid">
         <section className="panel admin-form-panel admin-fields" aria-labelledby="member-details-title">
@@ -151,15 +151,15 @@ export function MemberForm({ member, onExpired }) {
           </label>
           <div className="form-row">
             <label className="field">{t('Comité')}
-              <select name="committee" defaultValue={record?.committee} required>
+              <GlassSelect name="committee" defaultValue={record?.committee} required>
                 {rules.member.committee.options.map((committee) => <option key={committee} value={committee}>{t(committee)}</option>)}
-              </select>
+              </GlassSelect>
             </label>
             <label className="field">{t(record ? 'Statut' : 'Statut initial')}
-              <select name="status" defaultValue={record?.status} required>
+              <GlassSelect name="status" defaultValue={record?.status} required>
                 <option value="pending">{t('En attente')}</option>
                 <option value="accepted">{t('Accepté')}</option>
-              </select>
+              </GlassSelect>
             </label>
           </div>
           <h2 className="admin-form-subheading">{t('Coordonnées et études')}</h2>
@@ -186,13 +186,13 @@ export function MemberForm({ member, onExpired }) {
           <h2 id="member-profile-title">{t('Profil')}</h2>
           <div className="admin-upload">
             {displayedPhoto ? <img className="admin-upload-preview" src={displayedPhoto} width="64" height="64" alt={t('Aperçu de la photo')} /> :
-              <span className="admin-upload-preview admin-upload-placeholder" aria-hidden="true">＋</span>}
+              <GlassIcon className="admin-upload-preview" icon={ImagePlus} />}
             <div className="admin-upload-fields">
               <label className="field" htmlFor="member-photo">{t('Photo')} <small>{t('facultative')}</small></label>
               <input ref={photoInput} id="member-photo" name="photo" type="file" accept={memberPhoto.types.join(',')}
                 onChange={(event) => setSelectedPhoto(event.target.files[0] ?? null)} aria-invalid={Boolean(fieldError('photo'))}
                 aria-describedby={fieldError('photo') ? 'member-photo-hint member-form-error' : 'member-photo-hint'} />
-              {(selectedPhoto || currentPhoto) && <button className="admin-inline-link" type="button" disabled={busy} onClick={removePhoto}>{t('Retirer la photo')}</button>}
+              {(selectedPhoto || currentPhoto) && <GlassButton disabled={busy} onClick={removePhoto}>{t('Retirer la photo')}</GlassButton>}
             </div>
             <small className="field-hint" id="member-photo-hint">{t('JPEG, PNG ou WebP, jusqu’à 2 Mo.')}</small>
           </div>
@@ -203,10 +203,10 @@ export function MemberForm({ member, onExpired }) {
         </section>
       </div>
       <div className="admin-form-actions">
-        <Link to={adminPaths.directory} className="admin-secondary">{t('Retour à l’annuaire')}</Link>
-        <button className="button" type="submit" disabled={busy}>
+        <GlassLink to={adminPaths.directory}>{t('Retour à l’annuaire')}</GlassLink>
+        <GlassButton variant="primary" type="submit" disabled={busy}>
           {record ? t(busy ? 'Enregistrement…' : 'Enregistrer les modifications') : t(busy ? 'Ajout en cours…' : 'Ajouter le membre')} <Arrow />
-        </button>
+        </GlassButton>
       </div>
     </form>
   )
@@ -253,7 +253,7 @@ export function AdminAccountForm({ onExpired }) {
           aria-describedby={feedback?.fields?.password ? 'admin-account-feedback admin-password-hint' : 'admin-password-hint'} />
         <small className="field-hint" id="admin-password-hint">{t('Au moins {min} caractères.', { min: number(adminPassword.min) })}</small>
       </label>
-      <button className="button" type="submit" disabled={busy}>{t(busy ? 'Création en cours…' : 'Créer le compte admin')} <Arrow /></button>
+      <GlassButton variant="primary" type="submit" disabled={busy}>{t(busy ? 'Création en cours…' : 'Créer le compte admin')} <Arrow /></GlassButton>
     </form>
   )
 }
@@ -318,7 +318,7 @@ function AccountChangeForm({ kind, onAccountChanged, onExpired }) {
             maxLength={adminPassword.maxBytes} required {...invalidField('confirmation')} />
         </label>
       </>}
-      <button className="button" type="submit" disabled={busy}>{t(busy ? 'Enregistrement…' : isEmail ? 'Enregistrer l’adresse e-mail' : 'Enregistrer le mot de passe')}</button>
+      <GlassButton variant="primary" type="submit" disabled={busy}>{t(busy ? 'Enregistrement…' : isEmail ? 'Enregistrer l’adresse e-mail' : 'Enregistrer le mot de passe')}</GlassButton>
     </form>
   )
 }

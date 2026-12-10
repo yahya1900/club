@@ -37,6 +37,7 @@ export const adminMessages = [
   ['Suivez les adhésions et gérez les membres du BDE.', 'Track memberships and manage Student Union members.', 'تابع طلبات الانضمام وأدر ملفات أعضاء مكتب الطلبة.'],
   ['Résumé des adhésions', 'Membership overview', 'ملخص العضويات'],
   ['Membres enregistrés', 'Registered members', 'الأعضاء المسجلون'],
+  ['Membre', 'Member', 'العضو'],
   ['Demandes à valider', 'Applications to review', 'الطلبات قيد المراجعة'],
   ['Membres acceptés', 'Approved members', 'الأعضاء المقبولون'],
   ['Valider les adhésions', 'Review memberships', 'مراجعة العضويات'],

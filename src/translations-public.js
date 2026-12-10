@@ -5,6 +5,8 @@ const [dentAid, dentamine, dentelligence, dentaBridge] = committees
 const [errachidia, outreach, integration, oudayas, forum, cultures] = actions
 
 export const publicMessages = [
+  ['Cette requête doit provenir du portail.', 'This request must come from the portal.', 'يجب أن يصدر هذا الطلب من البوابة.'],
+  ['Le format du formulaire reçu n’est pas pris en charge.', 'The submitted form format is unsupported.', 'تنسيق النموذج المُرسَل غير مدعوم.'],
   ['Langue du site', 'Website language', 'لغة الموقع'],
   ['Accueil', 'Home', 'الرئيسية'],
   ['À propos', 'About us', 'من نحن'],
@@ -18,6 +20,7 @@ export const publicMessages = [
   ['Nos comités', 'Our committees', 'لجاننا'],
   ['Nos actions', 'Our projects', 'أنشطتنا'],
   ['Partenariats', 'Partnerships', 'الشراكات'],
+  ['Devenir partenaire', 'Become a partner', 'كن شريكًا'],
   ['Contact', 'Contact', 'اتصل بنا'],
   ['Navigation principale', 'Main navigation', 'التنقل الرئيسي'],
   ['Menu', 'Menu', 'القائمة'],

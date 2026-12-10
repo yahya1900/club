@@ -1,16 +1,17 @@
-import { useEffect, useState } from 'react'
-import { Link, useSearchParams } from 'react-router-dom'
+import { useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { BookUser, Check, CircleAlert, CircleCheck, Pencil, Search } from 'lucide-react'
 import { rules } from '../shared/form-rules.js'
 import { adminError, adminPaths, adminRequest, memberEditPath, useAdminQuery } from './admin-data.js'
-import { Arrow } from './PortalPages.jsx'
+import { Arrow, GlassButton, GlassIcon, GlassLink } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
 
 const statusFilters = { all: 'Tous', pending: 'En attente', accepted: 'Acceptés' }
-export function MemberListMessage({ title, children, symbol = '≡' }) {
+export function MemberListMessage({ title, children, icon = BookUser }) {
   const { t } = useLocale()
   return (
     <div className="admin-list-message">
-      <span className="admin-empty-icon" aria-hidden="true">{symbol}</span>
+      <GlassIcon className="admin-empty-icon" icon={icon} />
       <p><strong>{t(title)}</strong></p>
       {children}
     </div>
@@ -20,9 +21,9 @@ export function MemberListMessage({ title, children, symbol = '≡' }) {
 export function MemberListError({ error, onRetry, title = 'Impossible de charger les membres' }) {
   const { t } = useLocale()
   return (
-    <MemberListMessage title={title} symbol="!">
+    <MemberListMessage title={title} icon={CircleAlert}>
       <p role="alert">{t(error)}</p>
-      <button className="admin-secondary" type="button" onClick={onRetry}>{t('Réessayer')}</button>
+      <GlassButton onClick={onRetry}>{t('Réessayer')}</GlassButton>
     </MemberListMessage>
   )
 }
@@ -42,7 +43,10 @@ function MemberAvatar({ member }) {
 export function MemberList({ members, onAccept, accepting, compact = false }) {
   const { t } = useLocale()
   return (
-    <ul className="admin-member-list" data-actions={!compact} aria-label={t('Liste des membres')}>
+    <ul className="admin-member-list" data-compact={compact} aria-label={t('Liste des membres')}>
+      <li className="admin-member-header" aria-hidden="true">
+        <span>{t('Membre')}</span><span>{t('Comité')}</span><span>{t('Statut')}</span>
+      </li>
       {members.map((member) => (
         <li className="admin-member" key={member.id}>
           <div className="admin-member-identity">
@@ -57,13 +61,15 @@ export function MemberList({ members, onAccept, accepting, compact = false }) {
           <span className="admin-member-status" data-status={member.status}>
             {t(member.status === 'accepted' ? 'Accepté' : 'En attente')}
           </span>
-          {!compact && <div className="admin-row-actions">
-            <Link className="admin-secondary" to={memberEditPath(member.id)} aria-label={t('Modifier {name}', { name: member.name })}>{t('Modifier')}</Link>
-            {onAccept && member.status === 'pending' && <button type="button" className="admin-secondary admin-accept"
+          <div className="admin-row-actions">
+            <GlassLink to={memberEditPath(member.id)} aria-label={t('Modifier {name}', { name: member.name })}>
+              <Pencil aria-hidden="true" />{t('Modifier')}
+            </GlassLink>
+            {onAccept && member.status === 'pending' && <GlassButton variant="primary"
               disabled={Boolean(accepting)} aria-label={t('Accepter {name}', { name: member.name })} onClick={() => onAccept(member)}>
-              <span aria-hidden="true">✓</span> {t(accepting === member.id ? 'Validation…' : 'Accepter')}
-            </button>}
-          </div>}
+              <Check aria-hidden="true" />{t(accepting === member.id ? 'Validation…' : 'Accepter')}
+            </GlassButton>}
+          </div>
         </li>
       ))}
     </ul>
@@ -76,25 +82,31 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
   const requestedStatus = params.get('statut')
   const requestedPage = Number(params.get('page'))
   const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1
-  const search = (params.get('q') ?? '').trim().slice(0, rules.member.email.max)
+  const legacySearch = params.get('q')
+  const [search, setSearch] = useState(() => (legacySearch ?? '').trim().slice(0, rules.member.email.max))
   const status = pendingOnly ? 'pending' : Object.hasOwn(statusFilters, requestedStatus) ? requestedStatus : 'all'
   const filters = new URLSearchParams({ status, page })
-  if (search) filters.set('q', search)
-  const { data, error, reload } = useAdminQuery(`/members?${filters}`, onExpired)
+  const searchBody = useMemo(() => search ? { q: search, status, page } : undefined, [search, status, page])
+  const { data, error, reload } = useAdminQuery(search ? '/members/search' : `/members?${filters}`, onExpired, searchBody)
   const [accepting, setAccepting] = useState(null)
   const [feedback, setFeedback] = useState(null)
   const lastPage = data ? Math.max(1, Math.ceil(data.total / data.pageSize)) : null
 
   useEffect(() => {
-    if (lastPage === null || page <= lastPage) return
+    const pageOutOfRange = lastPage !== null && page > lastPage
+    if (legacySearch === null && !pageOutOfRange) return
     const next = new URLSearchParams(params)
-    if (lastPage === 1) next.delete('page')
-    else next.set('page', lastPage)
+    next.delete('q')
+    if (pageOutOfRange) {
+      if (lastPage === 1) next.delete('page')
+      else next.set('page', lastPage)
+    }
     setParams(next, { replace: true })
-  }, [lastPage, page, params, setParams])
+  }, [lastPage, legacySearch, page, params, setParams])
 
   function updateFilters(changes) {
     const next = new URLSearchParams(params)
+    next.delete('q')
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value)
       else next.delete(key)
@@ -122,7 +134,8 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
 
   function submitSearch(event) {
     event.preventDefault()
-    updateFilters({ q: new FormData(event.currentTarget).get('q').trim(), page: '' })
+    setSearch(new FormData(event.currentTarget).get('q').trim())
+    updateFilters({ page: '' })
   }
 
   const emptyTitle = search ? 'Aucun résultat' : status === 'pending' ? 'Aucune demande à valider'
@@ -136,19 +149,22 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
         <div className="admin-list-toolbar">
           {!pendingOnly && <div className="admin-list-filters" role="group" aria-label={t('Filtrer les membres par statut')}>
             {Object.entries(statusFilters).map(([value, label]) => (
-              <button key={value} type="button" aria-pressed={status === value}
+              <GlassButton key={value} aria-pressed={status === value}
                 disabled={Boolean(accepting)} onClick={() => updateFilters({ statut: value === 'all' ? '' : value, page: '' })}>
                 {t(label)}
-              </button>
+              </GlassButton>
             ))}
           </div>}
           <form className="admin-search" role="search" onSubmit={submitSearch}>
-            <input key={search} name="q" type="search" defaultValue={search} maxLength={rules.member.email.max}
+            <input key={search} name="q" type="search" defaultValue={search} maxLength={rules.member.email.max} autoComplete="off"
               placeholder={t('Nom ou e-mail')} aria-label={t('Rechercher par nom ou e-mail')} />
-            <button className="admin-secondary" type="submit" disabled={Boolean(accepting)}>{t('Rechercher')}</button>
+            <GlassButton type="submit" disabled={Boolean(accepting)}><Search aria-hidden="true" />{t('Rechercher')}</GlassButton>
           </form>
-          {search && <button className="admin-inline-link" type="button" disabled={Boolean(accepting)}
-            onClick={() => updateFilters({ q: '', page: '' })}>{t('Effacer la recherche')}</button>}
+          {search && <GlassButton disabled={Boolean(accepting)}
+            onClick={() => {
+              setSearch('')
+              updateFilters({ page: '' })
+            }}>{t('Effacer la recherche')}</GlassButton>}
         </div>
         {error ? <MemberListError error={error} onRetry={reload} /> : !data ?
           <p className="admin-list-loading" role="status">{t('Chargement des membres…')}</p> : data.members.length ? (
@@ -157,17 +173,17 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
               <div className="admin-pagination">
                 <p role="status">{t('Membres : {count}', { count: number(data.total) })}</p>
                 {lastPage > 1 && <div className="admin-pagination-controls">
-                  <button className="admin-secondary" type="button" disabled={page === 1 || Boolean(accepting)}
-                    onClick={() => updateFilters({ page: page > 2 ? page - 1 : '' })}>{t('Précédent')}</button>
+                  <GlassButton disabled={page === 1 || Boolean(accepting)}
+                    onClick={() => updateFilters({ page: page > 2 ? page - 1 : '' })}><Arrow back />{t('Précédent')}</GlassButton>
                   <span>{t('Page {page} sur {total}', { page: number(page), total: number(lastPage) })}</span>
-                  <button className="admin-secondary" type="button" disabled={page >= lastPage || Boolean(accepting)}
-                    onClick={() => updateFilters({ page: page + 1 })}>{t('Suivant')}</button>
+                  <GlassButton disabled={page >= lastPage || Boolean(accepting)}
+                    onClick={() => updateFilters({ page: page + 1 })}>{t('Suivant')} <Arrow /></GlassButton>
                 </div>}
               </div>
             </>
-          ) : <MemberListMessage title={emptyTitle} symbol={status === 'pending' && !search ? '✓' : '≡'}>
+          ) : <MemberListMessage title={emptyTitle} icon={status === 'pending' && !search ? CircleCheck : BookUser}>
             {search ? <p>{t('Essayez un autre nom ou une autre adresse e-mail.')}</p> : status === 'all' &&
-              <Link to={adminPaths.add} className="admin-inline-link">{t('Ajouter le premier membre')} <Arrow /></Link>}
+              <GlassLink to={adminPaths.add}>{t('Ajouter le premier membre')} <Arrow /></GlassLink>}
           </MemberListMessage>}
       </section>
     </div>

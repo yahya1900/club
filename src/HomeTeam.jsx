@@ -1,54 +1,80 @@
-import { useRef, useState } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { GlassIconButton } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
 
+function TeamPortrait({ name, photo }) {
+  const [failed, setFailed] = useState(false)
+  const initials = name.trim().split(/\s+/).slice(0, 2)
+    .map((part) => Array.from(part)[0]).join('').toLocaleUpperCase('fr')
+
+  return (
+    <div className="team-portrait">
+      {photo && !failed
+        ? <img src={photo} alt="" loading="lazy" decoding="async" draggable="false" onError={() => setFailed(true)} />
+        : <span className="team-avatar" aria-hidden="true">{initials}</span>}
+    </div>
+  )
+}
+
 export default function HomeTeam({ members }) {
-  const { t } = useLocale()
-  const [turn, setTurn] = useState(0)
-  const pointer = useRef(null)
+  const { t, dir } = useLocale()
   const count = members.length
-  const rotatable = count > 1
-  const activeIndex = ((turn % count) + count) % count
-  const active = members[activeIndex]
-  const half = Math.floor(count / 2)
-  const angle = 360 / count
-  const radius = rotatable ? 1.45 / Math.sin(Math.min(angle, 120) * Math.PI / 180) : 0
-  // Keep the fourth visible profile near the far side of the orbit.
-  const rearOffset = count === 4 ? -half : Math.round(count * 0.4)
+  const middle = Math.floor((count - 1) / 2)
+  const [current, setCurrent] = useState(middle)
+  const track = useRef(null)
+  const isRtl = dir === 'rtl'
 
-  function move(direction) {
-    setTurn((previous) => previous + direction)
+  function centerMember(index, behavior) {
+    const list = track.current
+    const card = list.children[index]
+    if (!card) return
+    const viewport = list.getBoundingClientRect()
+    const portrait = card.getBoundingClientRect()
+    list.scrollBy({
+      left: portrait.left + portrait.width / 2 - viewport.left - viewport.width / 2,
+      behavior,
+    })
   }
 
-  function profileOffset(index) {
-    return (index - activeIndex + count + half) % count - half
+  useLayoutEffect(() => {
+    centerMember(middle, 'instant')
+  }, [middle, dir])
+
+  function updateCurrent() {
+    const list = track.current
+    const viewport = list.getBoundingClientRect()
+    const center = viewport.left + viewport.width / 2
+    let nearest = 0
+    let distance = Infinity
+    Array.from(list.children).forEach((card, index) => {
+      const bounds = card.getBoundingClientRect()
+      const gap = Math.abs(bounds.left + bounds.width / 2 - center)
+      if (gap < distance) {
+        nearest = index
+        distance = gap
+      }
+    })
+    setCurrent(nearest)
   }
 
-  function handleKey(event) {
-    const previous = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
-    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
-    if (!rotatable || (!previous && !next)) return
+  function goTo(index) {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    centerMember(index, reduceMotion ? 'instant' : 'smooth')
+  }
+
+  function handleKey(event, index) {
+    const next = {
+      ArrowLeft: index + (isRtl ? 1 : -1),
+      ArrowRight: index + (isRtl ? -1 : 1),
+      ArrowUp: index - 1,
+      ArrowDown: index + 1,
+      Home: 0,
+      End: count - 1,
+    }[event.key]
+    if (next === undefined) return
     event.preventDefault()
-    move(next ? 1 : -1)
-  }
-
-  function startDrag(event) {
-    if (!rotatable || !event.isPrimary || event.button !== 0) return
-    const profile = event.target.closest('[data-profile]')?.dataset.profile
-    pointer.current = { id: event.pointerId, x: event.clientX, y: event.clientY, profile }
-    event.currentTarget.setPointerCapture(event.pointerId)
-  }
-
-  function finishDrag(event) {
-    const start = pointer.current
-    if (start?.id !== event.pointerId) return
-    pointer.current = null
-    const dx = event.clientX - start.x
-    const dy = event.clientY - start.y
-    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) {
-      move(dx < 0 ? 1 : -1)
-    } else if (start.profile !== undefined && Math.hypot(dx, dy) < 8) {
-      move(profileOffset(Number(start.profile)))
-    }
+    track.current.children[Math.max(0, Math.min(count - 1, next))]?.focus({ preventScroll: true })
   }
 
   return (
@@ -58,65 +84,32 @@ export default function HomeTeam({ members }) {
           <h2 id="team-heading">{t('L’équipe du BDE')}</h2>
           <p>{t('Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.')}</p>
         </div>
-        <div className="team-carousel" role="group" aria-roledescription={t('carrousel')} aria-labelledby="team-heading">
-          <div
-            className="team-stage"
-            data-rotatable={rotatable}
-            tabIndex={rotatable ? 0 : undefined}
-            role="group"
-            aria-label={t('Galerie de profils')}
-            aria-describedby={rotatable ? 'team-instructions' : undefined}
-            aria-keyshortcuts={rotatable ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
-            style={{ '--radius-factor': radius }}
-            onKeyDown={handleKey}
-            onPointerDown={startDrag}
-            onPointerUp={finishDrag}
-            onLostPointerCapture={() => { pointer.current = null }}
-          >
-            <ul className="team-orbit" aria-hidden="true" style={{ '--rotation': `${-turn * angle}deg` }}>
-              {members.map(({ id, name, photo }, index) => {
-                const offset = profileOffset(index)
-                const distant = Math.abs(offset) > 1
-                const rear = distant && offset === rearOffset
-                const relativeAngle = offset * angle
-                const tilt = -relativeAngle * 0.86
-                const lift = -0.34 * (1 - Math.cos(relativeAngle * Math.PI / 180))
-                return (
-                  <li
-                    className="team-portrait"
-                    key={id}
-                    data-current={index === activeIndex}
-                    data-rear={rear}
-                    data-distant={distant && !rear}
-                    data-profile={index}
-                    style={{
-                      '--face-angle': `${index * angle}deg`,
-                      '--face-tilt': `${tilt}deg`,
-                      '--face-lift': lift,
-                    }}
-                  >
-                    {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (
-                      <span className="team-avatar">
-                        {name.trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toLocaleUpperCase('fr')}
-                      </span>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
+        <ul id="team-gallery" className="team-track" ref={track} onScroll={updateCurrent}
+          aria-label={t('Galerie de profils')} aria-describedby={count > 1 ? 'team-instructions' : undefined}>
+          {members.map(({ id, name, role, photo }, index) => {
+            const offset = (index - current) * (isRtl ? -1 : 1)
+            const angle = Math.max(-38, Math.min(38, offset * -14))
+            return (
+              <li key={id} tabIndex={0} className="team-card" style={{ '--team-angle': `${angle}deg` }}
+                onFocus={() => goTo(index)} onKeyDown={(event) => handleKey(event, index)}>
+                <TeamPortrait key={photo} name={name} photo={photo} />
+                <div className="team-caption">
+                  <h3><bdi>{name}</bdi></h3>
+                  <p>{t(role)}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+        {count > 1 && <>
+          <p className="visually-hidden" id="team-instructions">{t('Faites glisser les profils ou utilisez les flèches du clavier.')}</p>
+          <div className="team-controls">
+            <GlassIconButton icon={isRtl ? ChevronRight : ChevronLeft} label={t('Précédent')} aria-controls="team-gallery"
+              disabled={current === 0} onClick={() => goTo(current - 1)} />
+            <GlassIconButton icon={isRtl ? ChevronLeft : ChevronRight} label={t('Suivant')} aria-controls="team-gallery"
+              disabled={current === count - 1} onClick={() => goTo(current + 1)} />
           </div>
-          <div className="team-caption" aria-live={rotatable ? 'polite' : undefined} aria-atomic="true">
-            <h3>{active.name}</h3>
-            <p>{t(active.role)}</p>
-          </div>
-          {rotatable && <>
-            <div className="public-carousel-controls">
-              <button className="hero-team-link" type="button" onClick={() => move(-1)}>{t('Précédent')}</button>
-              <button className="hero-team-link" type="button" onClick={() => move(1)}>{t('Suivant')}</button>
-            </div>
-            <p className="team-hint" id="team-instructions">{t('Faites glisser les profils ou utilisez les flèches du clavier.')}</p>
-          </>}
-        </div>
+        </>}
       </div>
     </section>
   )

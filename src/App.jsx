@@ -2,11 +2,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { About, Actions, Arrow, Committees, Home, PageIntro } from './PortalPages.jsx'
+import { Menu, X } from 'lucide-react'
+import { About, Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
+import { Arrow, GlassButton, GlassLink } from './Glass.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
 import AdminPage, { adminNavigation } from './AdminPage.jsx'
 import { LanguageSwitcher, useLocale } from './i18n.jsx'
-import './public.css'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -88,7 +89,7 @@ function Header() {
     >
       <div className="shell header-inner">
         <Brand onClick={closeMenu} />
-        <button
+        <GlassButton
           ref={menuButton}
           type="button"
           className="menu-toggle"
@@ -97,20 +98,20 @@ function Header() {
           aria-label={t(menuOpen ? 'Fermer le menu' : 'Ouvrir le menu')}
           onClick={() => setMenuOpen((open) => !open)}
         >
-          <span className="menu-icon" aria-hidden="true" />
+          {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           <span aria-hidden="true">{t('Menu')}</span>
-        </button>
+        </GlassButton>
         <nav ref={menu} id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
           {navigation.map(({ path, label }) => (
-            <NavLink key={path} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
+            <GlassLink key={path} as={NavLink} variant={path === contact.path ? 'primary' : 'quiet'} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
               {t(label)}
               <span className="mobile-nav-arrow"><Arrow /></span>
-            </NavLink>
+            </GlassLink>
           ))}
         </nav>
         <div className="public-header-controls">
           <LanguageSwitcher />
-          <NavLink className="button header-contact" to={contact.path} end>{t(contact.label)} <Arrow /></NavLink>
+          <GlassLink as={NavLink} variant="primary" className="header-contact" to={contact.path} end>{t(contact.label)} <Arrow /></GlassLink>
         </div>
       </div>
     </header>
@@ -130,21 +131,21 @@ function Footer() {
           <h2 id="footer-explore">{t('Explorer le site')}</h2>
           <ul>
             {[home, about, committees, actions].map(({ path, label }) => (
-              <li key={path}><NavLink to={path} end>{t(label)}</NavLink></li>
+              <li key={path}><GlassLink as={NavLink} variant="on-dark" to={path} end>{t(label)}</GlassLink></li>
             ))}
           </ul>
         </nav>
         <nav className="footer-nav footer-contact" aria-labelledby="footer-contact">
           <h2 id="footer-contact">{t('Nous contacter')}</h2>
           <ul>
-            <li><Link className="footer-contact-button" to={contact.path}>{t('Écrire au bureau')} <Arrow /></Link></li>
-            <li><Link to={partnerships.path}>{t('Proposer un partenariat')} <Arrow /></Link></li>
+            <li><GlassLink variant="light" to={contact.path}>{t('Écrire au bureau')} <Arrow /></GlassLink></li>
+            <li><GlassLink variant="on-dark" to={partnerships.path}>{t('Proposer un partenariat')} <Arrow /></GlassLink></li>
           </ul>
         </nav>
       </div>
       <div className="shell footer-bottom">
         <span>{t('Rabat, Maroc')}</span>
-        <a href="#contenu">{t('Haut de page')} <span aria-hidden="true">↑</span></a>
+        <GlassLink variant="on-dark" href="#contenu">{t('Haut de page')} <Arrow direction="up" /></GlassLink>
       </div>
     </footer>
   )
@@ -152,7 +153,7 @@ function Footer() {
 
 export default function App() {
   const { t, language } = useLocale()
-  const { pathname, search } = useLocation()
+  const { pathname, search, hash } = useLocation()
   const story = /^\/nos-actions\/?$/i.test(pathname) && new URLSearchParams(search).get('action') === 'errachidia'
   const page = story ? '/nos-actions?errachidia' : pathname
   const isAdmin = /^\/admin(?:\/|$)/i.test(pathname)
@@ -166,7 +167,8 @@ export default function App() {
       if (hero) {
         gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } })
           .from(hero.querySelectorAll('[data-hero-copy]'), { opacity: 0, y: 18, duration: 0.5, stagger: 0.07 })
-          .from(hero.querySelector('[data-hero-photo]'), { opacity: 0, y: 15, duration: 0.65 }, 0.12)
+        const photo = hero.querySelector('[data-hero-photo]')
+        if (photo) gsap.from(photo, { opacity: 0, y: 15, duration: 0.65, delay: 0.12, ease: 'power3.out', clearProps: 'opacity,transform' })
       }
       const entries = main.current.querySelectorAll('[data-enter]')
       if (entries.length) gsap.from(entries, {
@@ -196,6 +198,13 @@ export default function App() {
     }
   }, [isAdmin, page, pathname, story, t])
 
+  useEffect(() => {
+    if (!hash) return
+    const target = document.getElementById(hash.slice(1))
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView()
+  }, [hash, page])
+
   return (
     <>
       <a className="skip-link" href="#contenu">{t('Aller au contenu')}</a>
@@ -212,7 +221,7 @@ export default function App() {
           <Route path="*" element={
             <div className="shell section">
               <PageIntro title={t('Page introuvable')} />
-              <Link className="text-link" to="/">{t('Retour à l’accueil')}</Link>
+              <GlassLink to="/"><Arrow back />{t('Retour à l’accueil')}</GlassLink>
             </div>
           } />
         </Routes>

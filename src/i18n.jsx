@@ -1,4 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useMemo, useState } from 'react'
+import { GlassSelect } from './Glass.jsx'
 import { publicMessages } from './translations-public.js'
 import { adminMessages } from './translations-admin.js'
 
@@ -46,9 +47,9 @@ export function useLocale() {
 export function LanguageSwitcher() {
   const { t, language, setLanguage } = useLocale()
   return (
-    <select className="language-select" aria-label={t('Langue du site')} value={language}
+    <GlassSelect className="language-select" aria-label={t('Langue du site')} value={language}
       onChange={(event) => setLanguage(event.target.value)}>
       {Object.entries(languages).map(([id, name]) => <option key={id} lang={id} value={id}>{name}</option>)}
-    </select>
+    </GlassSelect>
   )
 }

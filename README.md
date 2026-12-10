@@ -21,7 +21,7 @@ Vite transmet les requêtes `/api` à Node sur le port `3001`. Les pages publiqu
 
 ## Base de données Supabase
 
-1. Exécuter dans l’ordre [la migration des formulaires](supabase/migrations/20261209000000_public_submissions.sql), [la migration des membres](supabase/migrations/20261210000000_admin_members.sql), [la migration des profils](supabase/migrations/20261210010000_member_profiles.sql) et [la migration des coordonnées](supabase/migrations/20261210020000_member_details.sql) dans l’éditeur SQL du projet Supabase.
+1. Exécuter les [migrations Supabase](supabase/migrations) dans l’ordre des fichiers. Appliquer [la migration d’accès](supabase/migrations/20261210030000_portal_access.sql) avant de déployer la version qui utilise la nouvelle recherche de membres.
 2. Copier [.env.example](.env.example) vers `.env`. Renseigner `SUPABASE_URL` et `SUPABASE_SECRET_KEY` avec l’URL du projet et une [clé secrète Supabase](https://supabase.com/docs/guides/getting-started/api-keys). La clé est lue par Node côté serveur.
 3. Relancer l’API. Les messages de contact sont enregistrés dans `contact_messages` et les propositions dans `partnership_proposals`. Les deux tables sont consultables dans le Table Editor du projet Supabase.
 
@@ -51,6 +51,8 @@ npm start
 ```
 
 Node sert l’application compilée et l’API sur le même port. Par défaut, le serveur écoute sur `127.0.0.1:3001`. `HOST` et `PORT` permettent d’adapter l’adresse d’écoute à l’hébergement.
+
+Les commandes `npm test` et `npm run build` vérifient l’API locale et la compilation. Voir [la revue de sécurité](docs/security.md) et [l’architecture du portail](docs/architecture.md) pour les contrôles de déploiement.
 
 ## Visuels
 
