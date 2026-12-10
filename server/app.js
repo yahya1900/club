@@ -20,7 +20,8 @@ app.disable('x-powered-by')
 app.use('/api', (req, res, next) => {
   res.set('Cache-Control', 'no-store')
   next()
-}, express.json({ limit: '32kb' }))
+})
+app.use('/api/admin', createAdminRouter({ supabase, createAuthClient: createSupabaseClient, authorizedIds: BDE_ADMIN_USER_IDS }))
 
 function saveSubmission(type, table) {
   return async (req, res) => {
@@ -42,9 +43,9 @@ function saveSubmission(type, table) {
   }
 }
 
-app.post('/api/contact', saveSubmission('contact', 'contact_messages'))
-app.post('/api/partnerships', saveSubmission('partnership', 'partnership_proposals'))
-app.use('/api/admin', createAdminRouter({ supabase, createAuthClient: createSupabaseClient, authorizedIds: BDE_ADMIN_USER_IDS }))
+const parseSubmission = express.json({ limit: '32kb' })
+app.post('/api/contact', parseSubmission, saveSubmission('contact', 'contact_messages'))
+app.post('/api/partnerships', parseSubmission, saveSubmission('partnership', 'partnership_proposals'))
 app.use('/api', (req, res) => res.status(404).json({ message: 'Cette adresse est introuvable.' }))
 
 app.use((error, req, res, next) => {

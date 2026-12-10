@@ -1,8 +1,18 @@
-import { Router } from 'express'
-import { adminPassword, rules, validateSubmission } from '../shared/form-rules.js'
+import { json, Router } from 'express'
+import { adminPassword, memberPhoto, rules, validateSubmission } from '../shared/form-rules.js'
 
 const sessionCookie = 'bde_admin'
-const memberColumns = 'id,name,email,committee,status,created_at,accepted_at'
+const memberColumns = 'id,name,email,committee,status,created_at,accepted_at,description,photo_type'
+const parseJson = json({ limit: '32kb' })
+const maxEncodedPhotoLength = Math.ceil(memberPhoto.maxBytes / 3) * 4
+const parseMember = json({ limit: maxEncodedPhotoLength + 32 * 1024 })
+const jpegSignature = Buffer.from('ffd8ff', 'hex')
+const pngSignature = Buffer.from('89504e470d0a1a0a', 'hex')
+const photoSignatures = {
+  'image/jpeg': (bytes) => bytes.subarray(0, 3).equals(jpegSignature),
+  'image/png': (bytes) => bytes.subarray(0, 8).equals(pngSignature),
+  'image/webp': (bytes) => bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP',
+}
 const pageSize = 40
 const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const invalidLogin = 'Adresse e-mail ou mot de passe incorrect.'
@@ -18,6 +28,35 @@ function apiUnavailable(res, operation, error) {
   return res.status(503).json({ message: unavailable })
 }
 
+function parsePhoto(value, errors) {
+  if (value == null || value === '') return
+
+  const header = typeof value === 'string' && /^data:(image\/(?:jpeg|png|webp));base64,/.exec(value)
+  if (!header) {
+    errors.photo = 'Choisissez une image JPEG, PNG ou WebP.'
+    return
+  }
+
+  const encoded = value.slice(header[0].length)
+  if (encoded.length > maxEncodedPhotoLength) {
+    errors.photo = 'La photo doit faire 2 Mo maximum.'
+    return
+  }
+
+  const bytes = Buffer.from(encoded, 'base64')
+  if (bytes.length > memberPhoto.maxBytes) {
+    errors.photo = 'La photo doit faire 2 Mo maximum.'
+    return
+  }
+  const type = header[1]
+  if (bytes.toString('base64') !== encoded || !photoSignatures[type](bytes)) {
+    errors.photo = 'Le fichier image est invalide.'
+    return
+  }
+
+  return { photo_type: type, photo_data: `\\x${bytes.toString('hex')}` }
+}
+
 export function createAdminRouter({ supabase, createAuthClient, authorizedIds = '' }) {
   const router = Router()
   const allowed = new Set(authorizedIds.split(',').map((id) => id.trim().toLowerCase()).filter((id) => uuid.test(id)))
@@ -30,7 +69,7 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     next()
   })
 
-  router.post('/logout', (req, res) => {
+  router.post('/logout', parseJson, (req, res) => {
     res.clearCookie(sessionCookie, cookieOptions(req)).json({ ok: true })
   })
 
@@ -39,7 +78,7 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     next()
   })
 
-  router.post('/login', async (req, res) => {
+  router.post('/login', parseJson, async (req, res) => {
     const { email, password } = req.body ?? {}
     if (typeof email !== 'string' || typeof password !== 'string' || !password || email.length > 254 || password.length > 1024) {
       return res.status(401).json({ message: invalidLogin })
@@ -72,7 +111,20 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
 
   router.get('/session', (req, res) => res.json({ email: res.locals.admin.email }))
 
-  router.post('/accounts', async (req, res) => {
+  router.get('/overview', async (req, res) => {
+    const [recent, pending] = await Promise.all([
+      supabase.from('bde_members').select(memberColumns, { count: 'exact' })
+        .order('created_at', { ascending: false }).order('id', { ascending: false })
+        .limit(5).abortSignal(AbortSignal.timeout(12_000)),
+      supabase.from('bde_members').select('id', { count: 'exact', head: true })
+        .eq('status', 'pending').abortSignal(AbortSignal.timeout(12_000)),
+    ])
+    if (recent.error || pending.error) return apiUnavailable(res, 'load overview', recent.error || pending.error)
+
+    return res.json({ total: recent.count, pending: pending.count, recent: recent.data })
+  })
+
+  router.post('/accounts', parseJson, async (req, res) => {
     const { data, errors } = validateSubmission('adminAccount', req.body)
     const { password } = req.body ?? {}
     if (typeof password !== 'string' || password.length < adminPassword.min) {
@@ -108,25 +160,52 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
   router.get('/members', async (req, res) => {
     const status = req.query.status ?? 'all'
     const page = Number(req.query.page ?? 1)
+    const search = req.query.q ?? ''
     const start = (page - 1) * pageSize
-    if (!['all', ...rules.member.status.options].includes(status) || !Number.isInteger(page) || !Number.isSafeInteger(start) || page < 1) {
+    if (!['all', ...rules.member.status.options].includes(status) || !Number.isInteger(page) || !Number.isSafeInteger(start + pageSize - 1) || page < 1 ||
+        typeof search !== 'string' || search.length > rules.member.email.max) {
       return res.status(400).json({ message: 'Filtre ou page invalide.' })
     }
 
     let query = supabase.from('bde_members').select(memberColumns, { count: 'exact' })
     if (status !== 'all') query = query.eq('status', status)
-    const { data, count, error } = await query.order('created_at', { ascending: false })
-      .order('id', { ascending: false }).range(start, start + pageSize - 1).abortSignal(AbortSignal.timeout(12_000))
+    if (search.trim()) {
+      const literal = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      const pattern = `"${literal.replace(/["\\]/g, '\\$&')}"`
+      query = query.or(`name.imatch.${pattern},email.imatch.${pattern}`)
+    }
+    const sorted = query.order('created_at', { ascending: false }).order('id', { ascending: false })
+    const { data, count, error } = await sorted.range(start, start + pageSize - 1).abortSignal(AbortSignal.timeout(12_000))
+    if (start > 0 && error?.code === 'PGRST103') {
+      const first = await sorted.range(0, 0).abortSignal(AbortSignal.timeout(12_000))
+      if (first.error) return apiUnavailable(res, 'count members after page change', first.error)
+      return res.json({ members: [], total: first.count, pageSize })
+    }
     if (error) return apiUnavailable(res, 'list members', error)
     return res.json({ members: data, total: count, pageSize })
   })
 
-  router.post('/members', async (req, res) => {
+  router.get('/members/:id/photo', async (req, res) => {
+    const { id } = req.params
+    if (!uuid.test(id)) return res.status(404).end()
+
+    const { data, error } = await supabase.from('bde_members').select('photo_type,photo_data')
+      .eq('id', id).maybeSingle().abortSignal(AbortSignal.timeout(12_000))
+    if (error) return apiUnavailable(res, 'load member photo', error)
+    if (!memberPhoto.types.includes(data?.photo_type) || !data?.photo_data?.startsWith('\\x')) return res.status(404).end()
+
+    res.set('X-Content-Type-Options', 'nosniff')
+    return res.type(data.photo_type).send(Buffer.from(data.photo_data.slice(2), 'hex'))
+  })
+
+  router.post('/members', parseMember, async (req, res) => {
     const { data, errors } = validateSubmission('member', req.body)
+    const photo = parsePhoto(req.body?.photo, errors)
     if (Object.keys(errors).length) return res.status(422).json({ message: 'Vérifiez les champs du formulaire.', errors })
 
     const { error } = await supabase.from('bde_members').insert({
       ...data,
+      ...photo,
       email: data.email.toLowerCase(),
       accepted_at: data.status === 'accepted' ? new Date().toISOString() : null,
     }).abortSignal(AbortSignal.timeout(12_000))
@@ -138,7 +217,7 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     return res.status(201).json({ ok: true })
   })
 
-  router.post('/members/:id/accept', async (req, res) => {
+  router.post('/members/:id/accept', parseJson, async (req, res) => {
     const { id } = req.params
     if (!uuid.test(id)) return res.status(404).json({ message: 'Membre introuvable.' })
 

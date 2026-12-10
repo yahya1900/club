@@ -3,7 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
-import AdminPage from './AdminPage.jsx'
+import AdminPage, { adminNavigation } from './AdminPage.jsx'
 
 const navigation = [
   { path: '/', label: 'Accueil' },
@@ -97,6 +97,7 @@ export default function App() {
   const { pathname, search } = useLocation()
   const story = /^\/nos-actions\/?$/i.test(pathname) && new URLSearchParams(search).get('action') === 'errachidia'
   const page = story ? '/nos-actions?errachidia' : pathname
+  const isAdmin = /^\/admin(?:\/|$)/i.test(pathname)
   const main = useRef(null)
   const previousPage = useRef(page)
 
@@ -117,19 +118,20 @@ export default function App() {
 
   useEffect(() => {
     const path = pathname.toLowerCase().replace(/\/$/, '') || '/'
-    const title = path === '/admin' ? 'Administration' : navigation.find((item) => item.path === path)?.label
+    const title = isAdmin ? (adminNavigation.find((item) => item.path === path)?.label ?? 'Administration')
+      : navigation.find((item) => item.path === path)?.label
     document.title = `${story ? 'Caravane à Errachidia' : title ?? 'Page introuvable'} · BDE FMDR`
     if (previousPage.current !== page) {
       previousPage.current = page
       window.scrollTo(0, 0)
       main.current.focus({ preventScroll: true })
     }
-  }, [page, pathname, story])
+  }, [isAdmin, page, pathname, story])
 
   return (
     <>
       <a className="skip-link" href="#contenu">Aller au contenu</a>
-      <Header key={page} />
+      {!isAdmin && <Header key={page} />}
       <main id="contenu" ref={main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
@@ -137,7 +139,7 @@ export default function App() {
           <Route path="/nos-actions" element={<Actions />} />
           <Route path="/partenariats" element={<SubmissionPage key="partnership" type="partnership" />} />
           <Route path="/contact" element={<SubmissionPage key="contact" type="contact" />} />
-          <Route path="/admin" element={<AdminPage />} />
+          <Route path="/admin/*" element={<AdminPage />} />
           <Route path="*" element={
             <div className="shell section">
               <PageIntro title="Page introuvable" />
@@ -146,7 +148,7 @@ export default function App() {
           } />
         </Routes>
       </main>
-      <Footer />
+      {!isAdmin && <Footer />}
     </>
   )
 }

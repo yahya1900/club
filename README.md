@@ -21,19 +21,21 @@ Vite transmet les requêtes `/api` à Node sur le port `3001`. Les pages publiqu
 
 ## Base de données Supabase
 
-1. Exécuter [la migration des formulaires](supabase/migrations/20261209000000_public_submissions.sql) puis [la migration des membres](supabase/migrations/20261210000000_admin_members.sql) dans l’éditeur SQL du projet Supabase.
+1. Exécuter dans l’ordre [la migration des formulaires](supabase/migrations/20261209000000_public_submissions.sql), [la migration des membres](supabase/migrations/20261210000000_admin_members.sql) et [la migration des profils](supabase/migrations/20261210010000_member_profiles.sql) dans l’éditeur SQL du projet Supabase.
 2. Copier [.env.example](.env.example) vers `.env`. Renseigner `SUPABASE_URL` et `SUPABASE_SECRET_KEY` avec l’URL du projet et une [clé secrète Supabase](https://supabase.com/docs/guides/getting-started/api-keys). La clé est lue par Node côté serveur.
 3. Relancer l’API. Les messages de contact sont enregistrés dans `contact_messages` et les propositions dans `partnership_proposals`. Les deux tables sont consultables dans le Table Editor du projet Supabase.
 
 ## Gestion des membres
 
-L’espace `/admin` permet aux administrateurs d’ajouter un membre, de filtrer les dossiers et de valider une adhésion.
+L’espace `/admin` permet aux administrateurs d’ajouter un membre avec une photo et une description facultatives, de filtrer les dossiers et de valider une adhésion. Les photos sont visibles dans cet espace après connexion.
+
+Le tableau de bord présente les compteurs et les derniers membres. **Ajouter un membre**, **À valider** et **Annuaire** disposent chacun d’une page accessible depuis la navigation. La recherche de l’annuaire porte sur le nom et l’adresse e-mail.
 
 1. Dans le tableau de bord Supabase, ouvrez Authentication → Users et sélectionnez le compte Auth de l’administrateur. Le compte doit disposer d’un mot de passe.
 2. Copiez son identifiant utilisateur dans `BDE_ADMIN_USER_IDS` côté serveur. Pour autoriser plusieurs comptes, séparez leurs identifiants par des virgules.
 3. Relancez l’API et connectez-vous à `/admin` avec l’adresse e-mail et le mot de passe du compte Auth.
 
-Une fois connecté, ouvrez **Créer un compte** pour ajouter un administrateur. Le serveur enregistre le rôle dans les métadonnées protégées du compte Supabase. Les comptes créés dans cet espace peuvent se connecter directement avec leur adresse e-mail et leur mot de passe.
+Une fois connecté, ouvrez **Comptes admin** pour ajouter un administrateur. Le serveur enregistre le rôle dans les métadonnées protégées du compte Supabase. Les comptes créés dans cet espace peuvent se connecter directement avec leur adresse e-mail et leur mot de passe.
 
 Le serveur vérifie la session et les droits administrateur à chaque requête de gestion. La liste des membres est enregistrée dans la table privée `bde_members`.
 
