@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Actions, Arrow, Committees, Home, PageIntro } from './PortalPages.jsx'
+import { About, Actions, Arrow, Committees, Home, PageIntro } from './PortalPages.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
 import AdminPage, { adminNavigation } from './AdminPage.jsx'
 import { LanguageSwitcher, useLocale } from './i18n.jsx'
@@ -12,13 +12,14 @@ gsap.registerPlugin(ScrollTrigger)
 
 const navigation = [
   { path: '/', label: 'Accueil' },
+  { path: '/a-propos', label: 'À propos' },
   { path: '/nos-comites', label: 'Nos comités' },
   { path: '/nos-actions', label: 'Nos actions' },
   { path: '/partenariats', label: 'Partenariats' },
   { path: '/contact', label: 'Contact' },
 ]
 
-const [home, committees, actions, partnerships, contact] = navigation
+const [home, about, committees, actions, partnerships, contact] = navigation
 
 function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick }) {
   const { t } = useLocale()
@@ -58,7 +59,7 @@ function Header() {
   useLayoutEffect(() => {
     if (!menuOpen) return
     const media = gsap.matchMedia()
-    media.add('(max-width: 1060px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(max-width: 1130px) and (prefers-reduced-motion: no-preference)', () => {
       gsap.from(menu.current, { opacity: 0, y: -6, duration: .22, ease: 'power2.out', clearProps: 'opacity,transform' })
     })
     return () => media.revert()
@@ -128,7 +129,7 @@ function Footer() {
         <nav className="footer-nav" aria-labelledby="footer-explore">
           <h2 id="footer-explore">{t('Explorer le site')}</h2>
           <ul>
-            {[home, committees, actions].map(({ path, label }) => (
+            {[home, about, committees, actions].map(({ path, label }) => (
               <li key={path}><NavLink to={path} end>{t(label)}</NavLink></li>
             ))}
           </ul>
@@ -202,6 +203,7 @@ export default function App() {
       <main id="contenu" ref={main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path={about.path} element={<About />} />
           <Route path="/nos-comites" element={<Committees />} />
           <Route path="/nos-actions" element={<Actions />} />
           <Route path="/partenariats" element={<SubmissionPage key="partnership" type="partnership" />} />

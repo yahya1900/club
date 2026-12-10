@@ -124,6 +124,46 @@ export function Home() {
   )
 }
 
+export function About() {
+  const { t } = useLocale()
+  const welcomePhoto = actions.find(({ id }) => id === 'integration')
+
+  return (
+    <>
+      <section className="about-hero" data-hero aria-labelledby="about-title">
+        <div className="shell section about-hero-layout">
+          <div className="about-hero-copy">
+            <p className="hero-faculty" data-hero-copy>{t('Faculté de médecine dentaire de Rabat')}</p>
+            <h1 id="about-title" data-hero-copy>{t('À propos du BDE')}</h1>
+            <p data-hero-copy>{t('Le Bureau des étudiants rassemble les étudiants de la Faculté de médecine dentaire de Rabat autour de projets qui complètent leur vie à la faculté.')}</p>
+            <div data-hero-copy><Link className="button" to="/nos-comites">{t('Découvrir les comités')} <Arrow /></Link></div>
+          </div>
+          <figure className="home-student-photo about-cover" data-hero-photo>
+            <Photo image={welcomePhoto} eager />
+            <figcaption>{t(welcomePhoto.title)} <span>· {welcomePhoto.committee}</span></figcaption>
+          </figure>
+        </div>
+      </section>
+      <section className="shell section about-body" aria-labelledby="about-role" data-reveal>
+        <div className="about-mission" data-reveal-item>
+          <h2 id="about-role">{t('Le rôle du bureau')}</h2>
+          <p>{t('Le BDE coordonne quatre comités. Leurs activités vont de l’accueil des nouveaux étudiants aux caravanes dentaires, en passant par les rencontres scientifiques, sportives et culturelles.')}</p>
+          <p>{t('Ces projets donnent aux étudiants l’occasion de se rencontrer, de monter des initiatives ensemble et de s’engager dans la vie de la faculté.')}</p>
+          <Link className="text-link" to={actionsPath}>{t('Voir les actions')} <Arrow /></Link>
+        </div>
+        <aside className="about-participation" data-reveal-item aria-labelledby="about-participation-title">
+          <h2 id="about-participation-title">{t('Comment participer')}</h2>
+          <p>{t('Si une activité ou un comité vous intéresse, présentez-vous au bureau en indiquant ce qui vous motive. Pour un projet avec une association, une entreprise ou une institution, utilisez le formulaire de partenariat.')}</p>
+          <div className="about-participation-links">
+            <Link className="button" to="/contact">{t('Écrire au bureau')} <Arrow /></Link>
+            <Link className="text-link" to="/partenariats">{t('Proposer un partenariat')} <Arrow /></Link>
+          </div>
+        </aside>
+      </section>
+    </>
+  )
+}
+
 export function Committees() {
   const { t } = useLocale()
   return (
