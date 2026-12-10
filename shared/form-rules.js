@@ -2,7 +2,10 @@ import { committees, wholeBde } from './committees.js'
 
 const email = { type: 'email', max: 254, required: 'Veuillez saisir une adresse e-mail valide.' }
 
+export const adminPassword = { min: 8, maxBytes: 72 }
+
 export const rules = {
+  adminAccount: { email },
   contact: {
     name: { max: 120, required: 'Veuillez saisir votre nom.' },
     email,

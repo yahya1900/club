@@ -33,7 +33,9 @@ L’espace `/admin` permet aux administrateurs d’ajouter un membre, de filtrer
 2. Copiez son identifiant utilisateur dans `BDE_ADMIN_USER_IDS` côté serveur. Pour autoriser plusieurs comptes, séparez leurs identifiants par des virgules.
 3. Relancez l’API et connectez-vous à `/admin` avec l’adresse e-mail et le mot de passe du compte Auth.
 
-Le serveur vérifie la session et l’identifiant administrateur à chaque appel de gestion des membres. La liste est enregistrée dans la table privée `bde_members`.
+Une fois connecté, ouvrez **Créer un compte** pour ajouter un administrateur. Le serveur enregistre le rôle dans les métadonnées protégées du compte Supabase. Les comptes créés dans cet espace peuvent se connecter directement avec leur adresse e-mail et leur mot de passe.
+
+Le serveur vérifie la session et les droits administrateur à chaque requête de gestion. La liste des membres est enregistrée dans la table privée `bde_members`.
 
 ## Déploiement sur Vercel
 

@@ -1,5 +1,5 @@
 import { Router } from 'express'
-import { rules, validateSubmission } from '../shared/form-rules.js'
+import { adminPassword, rules, validateSubmission } from '../shared/form-rules.js'
 
 const sessionCookie = 'bde_admin'
 const memberColumns = 'id,name,email,committee,status,created_at,accepted_at'
@@ -21,7 +21,7 @@ function apiUnavailable(res, operation, error) {
 export function createAdminRouter({ supabase, createAuthClient, authorizedIds = '' }) {
   const router = Router()
   const allowed = new Set(authorizedIds.split(',').map((id) => id.trim().toLowerCase()).filter((id) => uuid.test(id)))
-  const isAdmin = (user) => allowed.has(user?.id?.toLowerCase())
+  const isAdmin = (user) => user?.app_metadata?.bde_portal_admin === true || allowed.has(user?.id?.toLowerCase())
 
   router.use((req, res, next) => {
     if (req.method === 'POST' && !req.is('application/json')) {
@@ -35,7 +35,7 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
   })
 
   router.use((req, res, next) => {
-    if (!supabase || !allowed.size) return apiUnavailable(res)
+    if (!supabase) return apiUnavailable(res)
     next()
   })
 
@@ -71,6 +71,39 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
   })
 
   router.get('/session', (req, res) => res.json({ email: res.locals.admin.email }))
+
+  router.post('/accounts', async (req, res) => {
+    const { data, errors } = validateSubmission('adminAccount', req.body)
+    const { password } = req.body ?? {}
+    if (typeof password !== 'string' || password.length < adminPassword.min) {
+      errors.password = `Saisissez un mot de passe d’au moins ${adminPassword.min} caractères.`
+    } else if (Buffer.byteLength(password, 'utf8') > adminPassword.maxBytes) {
+      errors.password = `Le mot de passe doit faire au maximum ${adminPassword.maxBytes} octets.`
+    }
+    if (Object.keys(errors).length) return res.status(422).json({ message: 'Vérifiez les champs du formulaire.', errors })
+
+    const { error } = await supabase.auth.admin.createUser({
+      email: data.email.toLowerCase(),
+      password,
+      email_confirm: true,
+      app_metadata: { bde_portal_admin: true },
+    })
+    if (error?.code === 'email_exists' || error?.code === 'user_already_exists') {
+      const message = 'Un compte utilise déjà cette adresse e-mail.'
+      return res.status(409).json({ message, errors: { email: message } })
+    }
+    if (error?.code === 'weak_password') {
+      const message = 'Choisissez un mot de passe plus robuste.'
+      return res.status(422).json({ message, errors: { password: message } })
+    }
+    if (error?.code === 'email_address_invalid') {
+      const message = rules.adminAccount.email.required
+      return res.status(422).json({ message, errors: { email: message } })
+    }
+    if (error?.status === 429) return res.status(429).json({ message: 'Trop de tentatives. Réessayez dans quelques instants.' })
+    if (error) return apiUnavailable(res, 'create account', error)
+    return res.status(201).json({ ok: true })
+  })
 
   router.get('/members', async (req, res) => {
     const status = req.query.status ?? 'all'

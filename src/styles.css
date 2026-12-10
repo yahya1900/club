@@ -312,6 +312,9 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .admin-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.75rem; }
 .admin-heading .page-intro { margin: 0; padding: 0; border: 0; }
 .admin-heading button { background: var(--surface); }
+.admin-account { margin-bottom: 1.25rem; }
+.admin-account summary { color: var(--ink); cursor: pointer; font-weight: 700; }
+.admin-account[open] summary { margin-bottom: 1rem; }
 .admin-layout { display: grid; align-items: start; grid-template-columns: minmax(16rem, .85fr) minmax(0, 2fr); gap: 1.25rem; }
 .admin-layout h2 { font-size: clamp(1.35rem, 2.1vw, 1.8rem); }
 .admin-feedback { margin-bottom: 1rem; }
@@ -334,7 +337,7 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .admin-pagination { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .admin-pagination, .admin-list-message { padding: 1rem 1.2rem; color: var(--muted); font-size: .9375rem; }
 .admin-list-message button { min-height: 2.75rem; margin-top: .6rem; background: var(--surface); }
-.admin-layout button:disabled, .admin-heading button:disabled { cursor: default; opacity: .6; }
+.admin-account button:disabled, .admin-layout button:disabled, .admin-heading button:disabled { cursor: default; opacity: .6; }
 
 @media (max-width: 900px) {
   :root { --header-height: 4.25rem; }

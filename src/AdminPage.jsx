@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { rules } from '../shared/form-rules.js'
+import { adminPassword, rules } from '../shared/form-rules.js'
 import { Arrow, PageIntro } from './PortalPages.jsx'
 
 const statusLabels = { all: 'Tous', pending: 'En attente', accepted: 'Acceptés' }
@@ -50,6 +50,55 @@ function AdminLogin({ onLogin, startupError }) {
         <button className="button" type="submit" disabled={busy}>{busy ? 'Connexion en cours…' : 'Se connecter'} <Arrow /></button>
       </form>
     </section>
+  )
+}
+
+function AdminAccountForm({ onExpired }) {
+  const [feedback, setFeedback] = useState(null)
+  const [busy, setBusy] = useState(false)
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const data = Object.fromEntries(new FormData(form))
+    setBusy(true)
+    setFeedback(null)
+    try {
+      await request('/accounts', { body: data })
+      form.reset()
+      setFeedback({ text: `Le compte de ${data.email.trim()} a été créé.` })
+    } catch (error) {
+      if (error.status === 401) return onExpired()
+      setFeedback({ error: true, text: error.status ? error.message : requestError, fields: error.fields })
+      if (error.fields) form.elements.namedItem(Object.keys(error.fields)[0])?.focus()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <details className="card submission-card admin-account">
+      <summary>Créer un compte</summary>
+      <form className="submission-form" aria-label="Créer un compte administrateur" aria-busy={busy} onSubmit={submit}>
+        <p>Le nouveau compte aura accès à cet espace d’administration.</p>
+        {feedback && <p className={`form-status ${feedback.error ? 'form-error' : 'form-success'}`}
+          id="admin-account-feedback" role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
+        <div className="form-row">
+          <label className="field">Adresse e-mail
+            <input name="email" type="email" autoComplete="off" maxLength={rules.adminAccount.email.max} required
+              aria-invalid={feedback?.fields?.email ? true : undefined}
+              aria-describedby={feedback?.fields?.email ? 'admin-account-feedback' : undefined} />
+          </label>
+          <label className="field">Mot de passe
+            <input name="password" type="password" autoComplete="new-password" minLength={adminPassword.min}
+              maxLength={adminPassword.maxBytes} required aria-invalid={feedback?.fields?.password ? true : undefined}
+              aria-describedby={feedback?.fields?.password ? 'admin-account-feedback' : undefined} />
+          </label>
+        </div>
+        <button className="button" type="submit" disabled={busy}>{busy ? 'Création en cours…' : 'Créer le compte admin'} <Arrow /></button>
+      </form>
+    </details>
   )
 }
 
@@ -169,6 +218,7 @@ function AdminDashboard({ onExpired }) {
         <PageIntro title="Gestion des membres">Ajoutez les membres du BDE et validez les dossiers en attente.</PageIntro>
         <button className="hero-team-link" type="button" disabled={signingOut} onClick={logout}>Se déconnecter</button>
       </div>
+      <AdminAccountForm onExpired={onExpired} />
       {feedback && <p className={`form-status admin-feedback ${feedback.error ? 'form-error' : 'form-success'}`}
         role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
       <div className="admin-layout">
