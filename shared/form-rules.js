@@ -26,6 +26,10 @@ export const rules = {
     committee: { options: [wholeBde, ...committees.map(({ name }) => name)], required: 'Veuillez choisir un comité.' },
     status: { options: ['pending', 'accepted'], required: 'Veuillez choisir un statut.' },
     description: { max: 1000, optional: true, required: 'Veuillez saisir une description valide.' },
+    age: { type: 'integer', min: 1, max: 120, optional: true, required: 'Indiquez un âge entier entre 1 et 120.' },
+    phone: { max: 35, optional: true, required: 'Saisissez un numéro de téléphone valide.' },
+    study_year: { max: 50, optional: true, required: 'Saisissez une année d’études valide.' },
+    bde_role: { max: 80, optional: true, required: 'Saisissez un rôle valide.' },
   },
 }
 
@@ -37,7 +41,11 @@ export function validateSubmission(type, payload) {
     const raw = payload?.[key]
     const value = typeof raw === 'string' ? raw.trim() : ''
     if (rule.optional && (raw == null || (typeof raw === 'string' && !value))) continue
-    if (!value || (rule.options && !rule.options.includes(value))) {
+    if (rule.type === 'integer') {
+      const number = typeof raw === 'number' ? raw : /^\d+$/.test(value) ? Number(value) : NaN
+      if (Number.isInteger(number) && number >= rule.min && number <= rule.max) data[key] = number
+      else errors[key] = rule.required
+    } else if (!value || (rule.options && !rule.options.includes(value))) {
       errors[key] = rule.required
     } else if (rule.max && value.length > rule.max) {
       errors[key] = `Veuillez saisir ${rule.max} caractères au maximum.`

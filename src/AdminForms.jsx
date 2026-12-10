@@ -3,8 +3,10 @@ import { Link } from 'react-router-dom'
 import { adminPassword, memberPhoto, rules } from '../shared/form-rules.js'
 import { adminError, adminPaths, adminRequest } from './admin-data.js'
 import { Arrow } from './PortalPages.jsx'
+import { useLocale } from './i18n.jsx'
 
 export function AdminLogin({ onLogin, startupError }) {
+  const { t } = useLocale()
   const [error, setError] = useState(startupError)
   const [busy, setBusy] = useState(false)
 
@@ -26,17 +28,17 @@ export function AdminLogin({ onLogin, startupError }) {
   return (
     <section className="admin-login panel" aria-labelledby="admin-login-title">
       <div className="admin-login-content">
-        <h1 id="admin-login-title">Espace administration</h1>
-        <p>Connectez-vous pour gérer les adhésions et les comptes du BDE.</p>
+        <h1 id="admin-login-title">{t('Espace administration')}</h1>
+        <p>{t('Connectez-vous pour gérer les adhésions et les comptes du BDE.')}</p>
         <form className="admin-fields" aria-busy={busy} onSubmit={submit}>
-          {error && <p className="form-status form-error" role="alert">{error}</p>}
-          <label className="field">Adresse e-mail
+          {error && <p className="form-status form-error" role="alert">{t(error)}</p>}
+          <label className="field">{t('Adresse e-mail')}
             <input name="email" type="email" autoComplete="username" maxLength={254} required />
           </label>
-          <label className="field">Mot de passe
+          <label className="field">{t('Mot de passe')}
             <input name="password" type="password" autoComplete="current-password" maxLength={1024} required />
           </label>
-          <button className="button" type="submit" disabled={busy}>{busy ? 'Connexion en cours…' : 'Se connecter'} <Arrow /></button>
+          <button className="button" type="submit" disabled={busy}>{t(busy ? 'Connexion en cours…' : 'Se connecter')} <Arrow /></button>
         </form>
       </div>
       <img src="/images/vie-etudiante.jpg" className="admin-login-photo" alt="" width="1152" height="1536" />
@@ -63,12 +65,15 @@ function readMemberPhoto(file) {
   })
 }
 
-export function MemberForm({ onExpired }) {
+export function MemberForm({ member, onExpired }) {
+  const { t } = useLocale()
+  const [record, setRecord] = useState(member)
   const [error, setError] = useState(null)
   const [saved, setSaved] = useState(null)
   const [busy, setBusy] = useState(false)
   const [selectedPhoto, setSelectedPhoto] = useState(null)
   const [preview, setPreview] = useState(null)
+  const [removedPhoto, setRemovedPhoto] = useState(false)
   const photoInput = useRef(null)
 
   useEffect(() => {
@@ -91,8 +96,16 @@ export function MemberForm({ onExpired }) {
     setSaved(null)
     try {
       if (photo?.name) body.photo = await readMemberPhoto(photo)
-      await adminRequest('/members', { body })
-      form.reset()
+      if (record) {
+        setRecord(await adminRequest(`/members/${record.id}`, {
+          method: 'PUT', body: { ...body, updated_at: record.updated_at, removePhoto: removedPhoto },
+        }))
+        photoInput.current.value = ''
+        setRemovedPhoto(false)
+      } else {
+        await adminRequest('/members', { body })
+        form.reset()
+      }
       setSelectedPhoto(null)
       setSaved({ name: body.name.trim(), pending: body.status === 'pending' })
     } catch (error) {
@@ -105,6 +118,7 @@ export function MemberForm({ onExpired }) {
   }
 
   function removePhoto() {
+    if (!selectedPhoto && record?.photo_type) setRemovedPhoto(true)
     photoInput.current.value = ''
     setSelectedPhoto(null)
     if (error?.fields?.photo) setError(null)
@@ -112,70 +126,94 @@ export function MemberForm({ onExpired }) {
   }
 
   const fieldError = (field) => error?.fields?.[field] ? 'member-form-error' : undefined
+  const currentPhoto = !removedPhoto && record?.photo_type && `/api/admin/members/${record.id}/photo?v=${encodeURIComponent(record.updated_at)}`
+  const displayedPhoto = preview || currentPhoto
 
   return (
-    <form className="admin-member-form" aria-label="Ajouter un membre" aria-busy={busy} onSubmit={submit}>
-      {error && <p className="form-status form-error" id="member-form-error" role="alert">{adminError(error)}</p>}
+    <form className="admin-member-form" aria-label={t(record ? 'Modifier le membre' : 'Ajouter un membre')} aria-busy={busy} onSubmit={submit}>
+      {error && <p className="form-status form-error" id="member-form-error" role="alert">{t(adminError(error))}</p>}
       {saved && <div className="form-status form-success" role="status">
-        <p><strong>{saved.name}</strong> a été ajouté à l’annuaire.</p>
+        <p>{t(record ? 'La fiche de {name} a été mise à jour.' : '{name} a été ajouté à l’annuaire.', saved)}</p>
         <Link className="admin-inline-link" to={saved.pending ? adminPaths.pending : adminPaths.directory}>
-          {saved.pending ? 'Voir les dossiers à valider' : 'Voir l’annuaire'} <Arrow />
+          {t(saved.pending ? 'Voir les dossiers à valider' : 'Voir l’annuaire')} <Arrow />
         </Link>
       </div>}
       <div className="admin-member-form-grid">
         <section className="panel admin-form-panel admin-fields" aria-labelledby="member-details-title">
-          <h2 id="member-details-title">Informations du membre</h2>
-          <label className="field">Nom complet
-            <input name="name" autoComplete="off" maxLength={rules.member.name.max} required
+          <h2 id="member-details-title">{t('Informations du membre')}</h2>
+          <label className="field">{t('Nom complet')}
+            <input name="name" defaultValue={record?.name} autoComplete="off" maxLength={rules.member.name.max} required
               aria-invalid={Boolean(fieldError('name'))} aria-describedby={fieldError('name')} />
           </label>
-          <label className="field">Adresse e-mail
-            <input name="email" type="email" autoComplete="off" maxLength={rules.member.email.max} required
+          <label className="field">{t('Adresse e-mail')}
+            <input name="email" defaultValue={record?.email} type="email" autoComplete="off" maxLength={rules.member.email.max} required
               aria-invalid={Boolean(fieldError('email'))} aria-describedby={fieldError('email')} />
           </label>
           <div className="form-row">
-            <label className="field">Comité
-              <select name="committee" required>
-                {rules.member.committee.options.map((committee) => <option key={committee}>{committee}</option>)}
+            <label className="field">{t('Comité')}
+              <select name="committee" defaultValue={record?.committee} required>
+                {rules.member.committee.options.map((committee) => <option key={committee} value={committee}>{t(committee)}</option>)}
               </select>
             </label>
-            <label className="field">Statut initial
-              <select name="status" required>
-                <option value="pending">En attente</option>
-                <option value="accepted">Accepté</option>
+            <label className="field">{t(record ? 'Statut' : 'Statut initial')}
+              <select name="status" defaultValue={record?.status} required>
+                <option value="pending">{t('En attente')}</option>
+                <option value="accepted">{t('Accepté')}</option>
               </select>
             </label>
           </div>
+          <h2 className="admin-form-subheading">{t('Coordonnées et études')}</h2>
+          <div className="form-row">
+            <label className="field"><span>{t('Âge')} <small>{t('facultatif')}</small></span>
+              <input name="age" defaultValue={record?.age ?? ''} type="number" min={rules.member.age.min} max={rules.member.age.max} step="1"
+                aria-invalid={Boolean(fieldError('age'))} aria-describedby={fieldError('age')} />
+            </label>
+            <label className="field"><span>{t('Téléphone')} <small>{t('facultatif')}</small></span>
+              <input name="phone" type="tel" defaultValue={record?.phone ?? ''} maxLength={rules.member.phone.max}
+                aria-invalid={Boolean(fieldError('phone'))} aria-describedby={fieldError('phone')} />
+            </label>
+          </div>
+          <label className="field"><span>{t('Année d’études')} <small>{t('facultative')}</small></span>
+            <input name="study_year" defaultValue={record?.study_year ?? ''} maxLength={rules.member.study_year.max}
+              placeholder={t('Ex. 3e année')} aria-invalid={Boolean(fieldError('study_year'))} aria-describedby={fieldError('study_year')} />
+          </label>
+          <label className="field"><span>{t('Rôle au BDE')} <small>{t('facultatif')}</small></span>
+            <input name="bde_role" defaultValue={record?.bde_role ?? ''} maxLength={rules.member.bde_role.max}
+              placeholder={t('Ex. Responsable logistique')} aria-invalid={Boolean(fieldError('bde_role'))} aria-describedby={fieldError('bde_role')} />
+          </label>
         </section>
         <section className="panel admin-form-panel admin-fields" aria-labelledby="member-profile-title">
-          <h2 id="member-profile-title">Profil</h2>
+          <h2 id="member-profile-title">{t('Profil')}</h2>
           <div className="admin-upload">
-            {preview ? <img className="admin-upload-preview" src={preview} width="64" height="64" alt="Aperçu de la photo" /> :
+            {displayedPhoto ? <img className="admin-upload-preview" src={displayedPhoto} width="64" height="64" alt={t('Aperçu de la photo')} /> :
               <span className="admin-upload-preview admin-upload-placeholder" aria-hidden="true">＋</span>}
             <div className="admin-upload-fields">
-              <label className="field" htmlFor="member-photo">Photo <small>facultative</small></label>
+              <label className="field" htmlFor="member-photo">{t('Photo')} <small>{t('facultative')}</small></label>
               <input ref={photoInput} id="member-photo" name="photo" type="file" accept={memberPhoto.types.join(',')}
                 onChange={(event) => setSelectedPhoto(event.target.files[0] ?? null)} aria-invalid={Boolean(fieldError('photo'))}
                 aria-describedby={fieldError('photo') ? 'member-photo-hint member-form-error' : 'member-photo-hint'} />
-              {selectedPhoto && <button className="admin-inline-link" type="button" disabled={busy} onClick={removePhoto}>Retirer la photo</button>}
+              {(selectedPhoto || currentPhoto) && <button className="admin-inline-link" type="button" disabled={busy} onClick={removePhoto}>{t('Retirer la photo')}</button>}
             </div>
-            <small className="field-hint" id="member-photo-hint">JPEG, PNG ou WebP, jusqu’à 2 Mo.</small>
+            <small className="field-hint" id="member-photo-hint">{t('JPEG, PNG ou WebP, jusqu’à 2 Mo.')}</small>
           </div>
-          <label className="field"><span>Description <small>facultative</small></span>
-            <textarea name="description" rows={4} maxLength={rules.member.description.max}
+          <label className="field"><span>{t('Description')} <small>{t('facultative')}</small></span>
+            <textarea name="description" defaultValue={record?.description ?? ''} rows={4} maxLength={rules.member.description.max}
               aria-invalid={Boolean(fieldError('description'))} aria-describedby={fieldError('description')} />
           </label>
         </section>
       </div>
       <div className="admin-form-actions">
-        <Link to={adminPaths.directory} className="admin-secondary">Retour à l’annuaire</Link>
-        <button className="button" type="submit" disabled={busy}>{busy ? 'Ajout en cours…' : 'Ajouter le membre'} <Arrow /></button>
+        <Link to={adminPaths.directory} className="admin-secondary">{t('Retour à l’annuaire')}</Link>
+        <button className="button" type="submit" disabled={busy}>
+          {record ? t(busy ? 'Enregistrement…' : 'Enregistrer les modifications') : t(busy ? 'Ajout en cours…' : 'Ajouter le membre')} <Arrow />
+        </button>
       </div>
     </form>
   )
 }
 
 export function AdminAccountForm({ onExpired }) {
+  const { t, number } = useLocale()
   const [feedback, setFeedback] = useState(null)
   const [busy, setBusy] = useState(false)
 
@@ -189,7 +227,7 @@ export function AdminAccountForm({ onExpired }) {
     try {
       await adminRequest('/accounts', { body })
       form.reset()
-      setFeedback({ text: `Le compte de ${body.email.trim()} a été créé.` })
+      setFeedback({ text: 'Le compte de {email} a été créé.', values: { email: body.email.trim() } })
     } catch (error) {
       if (error.status === 401) return onExpired()
       setFeedback({ error: true, text: adminError(error), fields: error.fields })
@@ -200,21 +238,107 @@ export function AdminAccountForm({ onExpired }) {
   }
 
   return (
-    <form className="panel admin-form-panel admin-fields admin-account-form" aria-label="Créer un compte administrateur"
+    <form className="panel admin-form-panel admin-fields admin-account-form" aria-label={t('Créer un compte administrateur')}
       aria-busy={busy} onSubmit={submit}>
+      <h2>{t('Créer un autre compte')}</h2>
       {feedback && <p className={`form-status ${feedback.error ? 'form-error' : 'form-success'}`}
-        id="admin-account-feedback" role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
-      <label className="field">Adresse e-mail
+        id="admin-account-feedback" role={feedback.error ? 'alert' : 'status'}>{t(feedback.text, feedback.values)}</p>}
+      <label className="field">{t('Adresse e-mail')}
         <input name="email" type="email" autoComplete="off" maxLength={rules.adminAccount.email.max} required
           aria-invalid={Boolean(feedback?.fields?.email)} aria-describedby={feedback?.fields?.email ? 'admin-account-feedback' : undefined} />
       </label>
-      <label className="field">Mot de passe
+      <label className="field">{t('Mot de passe')}
         <input name="password" type="password" autoComplete="new-password" minLength={adminPassword.min}
           maxLength={adminPassword.maxBytes} required aria-invalid={Boolean(feedback?.fields?.password)}
           aria-describedby={feedback?.fields?.password ? 'admin-account-feedback admin-password-hint' : 'admin-password-hint'} />
-        <small className="field-hint" id="admin-password-hint">Au moins {adminPassword.min} caractères.</small>
+        <small className="field-hint" id="admin-password-hint">{t('Au moins {min} caractères.', { min: number(adminPassword.min) })}</small>
       </label>
-      <button className="button" type="submit" disabled={busy}>{busy ? 'Création en cours…' : 'Créer le compte admin'} <Arrow /></button>
+      <button className="button" type="submit" disabled={busy}>{t(busy ? 'Création en cours…' : 'Créer le compte admin')} <Arrow /></button>
     </form>
+  )
+}
+
+function AccountChangeForm({ kind, onAccountChanged, onExpired }) {
+  const { t } = useLocale()
+  const [busy, setBusy] = useState(false)
+  const [feedback, setFeedback] = useState(null)
+  const isEmail = kind === 'email'
+  const heading = isEmail ? 'Modifier mon adresse e-mail' : 'Modifier mon mot de passe'
+  const feedbackId = `admin-account-change-${kind}`
+
+  async function submit(event) {
+    event.preventDefault()
+    if (busy) return
+    const form = event.currentTarget
+    const { confirmation, ...body } = Object.fromEntries(new FormData(form))
+    if (!isEmail && confirmation !== body.password) {
+      const error = 'Les mots de passe ne correspondent pas.'
+      setFeedback({ error: true, text: error, field: 'confirmation' })
+      form.elements.confirmation.focus()
+      return
+    }
+    setFeedback(null)
+    setBusy(true)
+    try {
+      const account = await adminRequest('/account', { method: 'PUT', body: { ...body, kind } })
+      onAccountChanged(account)
+      form.reset()
+      setFeedback({ text: isEmail ? (account.emailPending
+        ? 'Suivez les instructions de confirmation envoyées par e-mail pour terminer le changement.'
+        : 'Votre adresse e-mail a été modifiée.') : 'Votre mot de passe a été modifié.' })
+    } catch (error) {
+      if (error.status === 401) return onExpired()
+      const field = Object.keys(error.fields ?? {})[0]
+      setFeedback({ error: true, text: adminError(error), field })
+      if (field) form.elements.namedItem(field)?.focus()
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const invalidField = (field) => feedback?.field === field ? { 'aria-invalid': true, 'aria-describedby': feedbackId } : {}
+
+  return (
+    <form className="panel admin-form-panel admin-fields" aria-label={t(heading)} aria-busy={busy} onSubmit={submit}>
+      <h2>{t(heading)}</h2>
+      {feedback && <p className={`form-status ${feedback.error ? 'form-error' : 'form-success'}`} id={feedbackId}
+        role={feedback.error ? 'alert' : 'status'}>{t(feedback.text)}</p>}
+      <label className="field">{t('Mot de passe actuel')}
+        <input name="currentPassword" type="password" autoComplete="current-password" maxLength={1024} required {...invalidField('currentPassword')} />
+      </label>
+      {isEmail ? <label className="field">{t('Nouvelle adresse e-mail')}
+        <input name="email" type="email" autoComplete="email" maxLength={rules.adminAccount.email.max} required {...invalidField('email')} />
+      </label> : <>
+        <label className="field">{t('Nouveau mot de passe')}
+          <input name="password" type="password" autoComplete="new-password" minLength={adminPassword.min}
+            maxLength={adminPassword.maxBytes} required {...invalidField('password')} />
+        </label>
+        <label className="field">{t('Confirmer le nouveau mot de passe')}
+          <input name="confirmation" type="password" autoComplete="new-password" minLength={adminPassword.min}
+            maxLength={adminPassword.maxBytes} required {...invalidField('confirmation')} />
+        </label>
+      </>}
+      <button className="button" type="submit" disabled={busy}>{t(busy ? 'Enregistrement…' : isEmail ? 'Enregistrer l’adresse e-mail' : 'Enregistrer le mot de passe')}</button>
+    </form>
+  )
+}
+
+export function AdminAccountSettings({ session, onAccountChanged, onExpired }) {
+  const { t } = useLocale()
+
+  return (
+    <div className="admin-page-stack">
+      <section className="admin-page-stack" aria-labelledby="admin-own-account-title">
+        <div className="admin-account-intro">
+          <h2 id="admin-own-account-title">{t('Mon compte admin')}</h2>
+          <p>{t('Adresse actuelle : {email}', { email: `\u2068${session.email}\u2069` })}</p>
+        </div>
+        <div className="admin-member-form-grid">
+          <AccountChangeForm kind="email" onAccountChanged={onAccountChanged} onExpired={onExpired} />
+          <AccountChangeForm kind="password" onAccountChanged={onAccountChanged} onExpired={onExpired} />
+        </div>
+      </section>
+      <AdminAccountForm onExpired={onExpired} />
+    </div>
   )
 }

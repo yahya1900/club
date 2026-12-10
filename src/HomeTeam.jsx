@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { committees } from '../shared/committees.js'
 import { teamMembers } from './content.js'
+import { useLocale } from './i18n.jsx'
 
 const teamGroups = [
   { id: 'bureau', name: 'Bureau du BDE', role: 'Coordination', emblem: '/images/bde-fmdr.png' },
@@ -8,6 +9,7 @@ const teamGroups = [
 ]
 
 export default function HomeTeam() {
+  const { t } = useLocale()
   const [turn, setTurn] = useState(0)
   const pointer = useRef(null)
   const hasRoster = teamMembers.length > 0
@@ -62,18 +64,18 @@ export default function HomeTeam() {
     <section id="equipe" className="team-section" aria-labelledby="team-heading" tabIndex={-1}>
       <div className="shell section team-layout">
         <div className="team-heading">
-          <h2 id="team-heading">L’équipe du BDE</h2>
-          <p>{hasRoster
+          <h2 id="team-heading">{t('L’équipe du BDE')}</h2>
+          <p>{t(hasRoster
             ? 'Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.'
-            : 'Le bureau coordonne quatre comités qui organisent des activités solidaires, sportives, scientifiques et interculturelles.'}</p>
+            : 'Le bureau coordonne quatre comités qui organisent des activités solidaires, sportives, scientifiques et interculturelles.')}</p>
         </div>
-        <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-labelledby="team-heading">
+        <div className="team-carousel" role="group" aria-roledescription={t('carrousel')} aria-labelledby="team-heading">
           <div
             className="team-stage"
             data-rotatable={rotatable}
             tabIndex={rotatable ? 0 : undefined}
             role="group"
-            aria-label="Galerie de profils"
+            aria-label={t('Galerie de profils')}
             aria-describedby={rotatable ? 'team-instructions' : undefined}
             aria-keyshortcuts={rotatable ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
             style={{ '--radius-factor': radius }}
@@ -117,10 +119,16 @@ export default function HomeTeam() {
             </ul>
           </div>
           <div className="team-caption" aria-live={rotatable ? 'polite' : undefined} aria-atomic="true">
-            <h3>{active.name}</h3>
-            <p>{active.role}</p>
+            <h3>{hasRoster ? active.name : t(active.name)}</h3>
+            <p>{t(active.role)}</p>
           </div>
-          {rotatable && <p className="team-hint" id="team-instructions">Faites glisser les profils ou utilisez les flèches du clavier.</p>}
+          {rotatable && <>
+            <div className="public-carousel-controls">
+              <button className="hero-team-link" type="button" onClick={() => move(-1)}>{t('Précédent')}</button>
+              <button className="hero-team-link" type="button" onClick={() => move(1)}>{t('Suivant')}</button>
+            </div>
+            <p className="team-hint" id="team-instructions">{t('Faites glisser les profils ou utilisez les flèches du clavier.')}</p>
+          </>}
         </div>
       </div>
     </section>

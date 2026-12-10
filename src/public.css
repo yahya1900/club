@@ -1,0 +1,89 @@
+.language-select {
+  max-width: 8.5rem;
+  min-height: 2.65rem;
+  padding: .4rem .55rem;
+  border: 1px solid var(--line);
+  border-radius: .6rem;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: .85rem;
+  font-weight: 650;
+}
+.language-select:hover { border-color: var(--accent); }
+.public-header-controls { display: flex; align-items: center; gap: .5rem; order: 2; }
+.site-header .primary-nav { margin-inline-start: auto; }
+
+.home-hero[data-hero] { background: linear-gradient(130deg, #12384b, #20566f); border-bottom-color: #34647b; }
+.home-hero[data-hero]::before {
+  inset: -16rem auto auto auto;
+  inset-inline-end: -12rem;
+  width: 38rem;
+  border-color: #82b5c857;
+  box-shadow: 0 0 0 2.2rem #a9dfef15, inset 0 0 0 2.2rem #a9dfef11;
+}
+.home-hero .hero-layout { padding-block: clamp(2.4rem, 6vw, 5.5rem); }
+.home-hero .hero-copy h1 { color: var(--on-dark); font-size: clamp(2.65rem, 6vw, 5.55rem); }
+.home-hero .hero-faculty { color: var(--light-accent); }
+.home-hero .hero-intro, .home-hero .hero-intro p + p { color: var(--muted-on-dark); }
+.home-hero .hero-photo { padding: .35rem; border-color: #a9dfef60; background: #eaf5fa1d; box-shadow: 0 1.35rem 3rem #071d2c44; }
+.home-hero .hero-links .button { border-color: #d3edf4; background: #d3edf4; color: #12384b; }
+.home-hero .hero-links .button:hover { background: #fff; }
+.home-hero .hero-team-link { border-color: #a9dfef80; color: #f0f8fa; }
+.home-hero .hero-team-link:hover { background: #ffffff12; }
+.home-hero :focus-visible { outline-color: #d3edf4; }
+
+.home-student-life {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5.4vw, 5rem);
+  border-bottom: 1px solid var(--line);
+}
+.home-student-copy { display: grid; justify-items: start; gap: .7rem; }
+.home-student-copy p { max-width: 63ch; color: var(--muted); }
+.home-student-copy .text-link { min-height: 2.65rem; }
+.home-student-photo { overflow: hidden; border: 1px solid var(--line); border-radius: .95rem; background: var(--surface); }
+.home-student-photo .photo { aspect-ratio: 2 / 1; }
+.home-student-photo img { object-position: center 65%; }
+.home-student-photo figcaption { padding: .6rem .9rem; color: var(--ink); font-size: .88rem; font-weight: 650; }
+.home-student-photo figcaption span { color: var(--muted); font-weight: 400; }
+.home-committees .home-committee { border-top: .2rem solid #7eb5c9; }
+.home-committees .home-committee:hover { border-top-color: var(--accent); }
+.home-committees .home-committee .text-link { width: 100%; justify-content: space-between; }
+.public-carousel-controls { display: flex; justify-content: center; gap: .5rem; margin-block: .9rem .4rem; }
+.public-carousel-controls .hero-team-link { min-height: 2.7rem; padding: .45rem .9rem; background: var(--surface); }
+
+.public-note {
+  display: grid;
+  gap: .4rem;
+  margin-block-end: 1.35rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--line);
+  border-inline-start: .23rem solid #4c93ab;
+  border-radius: .7rem;
+  background: var(--surface-muted);
+  color: var(--muted);
+}
+.public-note strong, .public-note h2 { color: var(--ink); }
+.public-note h2 { font-size: 1.35rem; }
+.public-archive-note { max-width: 70ch; margin-block-end: 1.1rem; color: var(--muted); }
+.public-form-page { max-width: 68rem; }
+.public-form-layout { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, .85fr); align-items: start; gap: clamp(1rem, 3vw, 2rem); }
+.public-form-layout :is(form, aside) { min-width: 0; }
+
+:root[dir='rtl'] { --heading: 'Noto Sans Arabic', 'Segoe UI', sans-serif; font-family: 'Noto Sans Arabic', 'Segoe UI', sans-serif; }
+[dir='rtl'] .arrow { transform: scaleX(-1); }
+[dir='rtl'] .home-hero .hero-copy h1 { line-height: 1.26; letter-spacing: 0; }
+[dir='rtl'] :is(.admin-panel-heading h2, .admin-form-panel h2) { font-family: inherit; }
+[dir='rtl'] .admin-dashboard-hero::before { transform: scaleX(-1); }
+[dir='rtl'] :is(input[type='email'], input[type='tel']) { direction: ltr; text-align: end; }
+
+@media (max-width: 730px) {
+  .home-student-life, .public-form-layout { grid-template-columns: minmax(0, 1fr); }
+  .public-form-note { grid-row: 1; margin-block-end: 0; }
+}
+
+@media (max-width: 450px) {
+  .site-header .brand .brand-label > span { display: none; }
+  .site-header .language-select { max-width: 6rem; }
+}

@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Link, NavLink, Navigate, Route, Routes } from 'react-router-dom'
-import { AdminAccountForm, AdminLogin, MemberForm } from './AdminForms.jsx'
+import { Link, NavLink, Navigate, Route, Routes, useParams } from 'react-router-dom'
+import { AdminAccountSettings, AdminLogin, MemberForm } from './AdminForms.jsx'
 import { AdminMembers, MemberList, MemberListError, MemberListMessage } from './AdminMembers.jsx'
 import { adminError, adminPaths, adminRequest, useAdminQuery } from './admin-data.js'
 import { Arrow } from './PortalPages.jsx'
+import { LanguageSwitcher, useLocale } from './i18n.jsx'
 import './admin.css'
 
 export const adminNavigation = [
@@ -14,21 +15,21 @@ export const adminNavigation = [
   { path: adminPaths.accounts, label: 'Comptes admin', icon: '⚙' },
 ]
 
-const formatCount = new Intl.NumberFormat('fr-MA')
-
 function AdminTopbar({ session, onLogout, signingOut }) {
+  const { t } = useLocale()
   return (
     <header className="admin-topbar">
-      <Link to={adminPaths.dashboard} className="admin-brand" aria-label="Administration BDE FMDR">
+      <Link to={adminPaths.dashboard} className="admin-brand" aria-label={t('Administration BDE FMDR')}>
         <span className="admin-brand-mark"><img src="/images/bde-fmdr.png" width="42" height="42" alt="" /></span>
-        <span><strong>BDE FMDR</strong><small>Administration</small></span>
+        <span><strong>BDE FMDR</strong><small>{t('Administration')}</small></span>
       </Link>
       <div className="admin-topbar-controls">
-        <Link to="/" className="admin-site-link">Site public <span aria-hidden="true">↗</span></Link>
+        <Link to="/" className="admin-site-link">{t('Site public')} <span aria-hidden="true">↗</span></Link>
+        <LanguageSwitcher />
         {session && <>
-          <span className="admin-user" title={session.email}>{session.email}</span>
+          <bdi className="admin-user" title={session.email}>{session.email}</bdi>
           <button className="admin-secondary" type="button" disabled={signingOut} onClick={onLogout}>
-            {signingOut ? 'Déconnexion…' : 'Se déconnecter'}
+            {t(signingOut ? 'Déconnexion…' : 'Se déconnecter')}
           </button>
         </>}
       </div>
@@ -37,19 +38,22 @@ function AdminTopbar({ session, onLogout, signingOut }) {
 }
 
 function AdminHeading({ title, children, action }) {
+  const { t } = useLocale()
   return (
-    <div className="admin-page-heading">
-      <div><h1>{title}</h1><p>{children}</p></div>
+    <div className="admin-page-heading" data-enter>
+      <div><h1>{t(title)}</h1><p>{t(children)}</p></div>
       {action}
     </div>
   )
 }
 
 function AddMemberLink() {
-  return <Link className="button" to={adminPaths.add}><span className="admin-plus" aria-hidden="true">+</span> Ajouter un membre</Link>
+  const { t } = useLocale()
+  return <Link className="button" to={adminPaths.add}><span className="admin-plus" aria-hidden="true">+</span>{t('Ajouter un membre')}</Link>
 }
 
 function Dashboard({ onExpired }) {
+  const { t, number } = useLocale()
   const { data, error, reload } = useAdminQuery('/overview', onExpired)
   const stats = [
     { label: 'Membres enregistrés', value: data?.total, path: adminPaths.directory, icon: '≡', tone: 'blue' },
@@ -60,38 +64,38 @@ function Dashboard({ onExpired }) {
 
   return (
     <div className="admin-page-stack">
-      <section className="admin-dashboard-hero" aria-labelledby="admin-overview-title">
+      <section className="admin-dashboard-hero" aria-labelledby="admin-overview-title" data-enter>
         <img src="/images/vie-etudiante.jpg" alt="" width="1152" height="1536" />
         <div className="admin-dashboard-copy">
-          <h1 id="admin-overview-title">Tableau de bord</h1>
-          <p>Suivez les adhésions et gérez les membres du BDE.</p>
+          <h1 id="admin-overview-title">{t('Tableau de bord')}</h1>
+          <p>{t('Suivez les adhésions et gérez les membres du BDE.')}</p>
           <div className="admin-hero-actions">
             <AddMemberLink />
-            <Link className="admin-secondary" to={adminPaths.pending}>Valider les adhésions <Arrow /></Link>
+            <Link className="admin-secondary" to={adminPaths.pending}>{t('Valider les adhésions')} <Arrow /></Link>
           </div>
         </div>
       </section>
-      <div className="admin-metrics" aria-label="Résumé des adhésions">
+      <div className="admin-metrics" aria-label={t('Résumé des adhésions')}>
         {stats.map(({ label, value, path, icon, tone }) => (
           <Link className="panel admin-metric" to={path} key={label}>
             <span className="admin-metric-icon" data-tone={tone} aria-hidden="true">{icon}</span>
             <span className="admin-metric-arrow"><Arrow /></span>
-            <strong className="admin-metric-number">{value == null ? '—' : formatCount.format(value)}</strong>
-            <span className="admin-metric-label">{label}</span>
+            <strong className="admin-metric-number">{value == null ? '—' : number(value)}</strong>
+            <span className="admin-metric-label">{t(label)}</span>
           </Link>
         ))}
       </div>
       <section className="panel admin-list-panel" aria-labelledby="recent-members-title">
         <div className="admin-panel-heading">
-          <h2 id="recent-members-title">Derniers membres</h2>
-          <Link className="admin-inline-link" to={adminPaths.directory}>Voir l’annuaire <Arrow /></Link>
+          <h2 id="recent-members-title">{t('Derniers membres')}</h2>
+          <Link className="admin-inline-link" to={adminPaths.directory}>{t('Voir l’annuaire')} <Arrow /></Link>
         </div>
         {error ? <MemberListError error={error} onRetry={reload} /> : !data ?
-          <p className="admin-list-loading" role="status">Chargement des membres…</p> : data.recent.length ?
+          <p className="admin-list-loading" role="status">{t('Chargement des membres…')}</p> : data.recent.length ?
             <MemberList members={data.recent} compact /> : (
               <MemberListMessage title="Aucun membre enregistré" symbol="+">
-                <p>Ajoutez votre premier membre pour commencer l’annuaire.</p>
-                <Link className="admin-inline-link" to={adminPaths.add}>Ajouter le premier membre <Arrow /></Link>
+                <p>{t('Ajoutez votre premier membre pour commencer l’annuaire.')}</p>
+                <Link className="admin-inline-link" to={adminPaths.add}>{t('Ajouter le premier membre')} <Arrow /></Link>
               </MemberListMessage>
             )}
       </section>
@@ -99,7 +103,23 @@ function Dashboard({ onExpired }) {
   )
 }
 
-function AdminWorkspace({ session, onExpired }) {
+function EditMember({ onExpired }) {
+  const { id } = useParams()
+  const { t } = useLocale()
+  const { data, error, reload } = useAdminQuery(`/members/${encodeURIComponent(id)}`, onExpired)
+
+  return (
+    <>
+      <AdminHeading title="Modifier le membre">Mettez à jour les informations du dossier.</AdminHeading>
+      {error ? <div className="panel"><MemberListError error={error} onRetry={reload} title="Impossible de charger la fiche" /></div> :
+        data ? <MemberForm key={data.id} member={data} onExpired={onExpired} /> :
+          <p className="admin-list-loading" role="status">{t('Chargement de la fiche…')}</p>}
+    </>
+  )
+}
+
+function AdminWorkspace({ session, onAccountChanged, onExpired }) {
+  const { t } = useLocale()
   const [signingOut, setSigningOut] = useState(false)
   const [logoutError, setLogoutError] = useState('')
 
@@ -120,14 +140,14 @@ function AdminWorkspace({ session, onExpired }) {
       <AdminTopbar session={session} onLogout={logout} signingOut={signingOut} />
       <div className="admin-workspace">
         <aside className="admin-sidebar">
-          <nav className="admin-nav" aria-label="Navigation de l’administration">
+          <nav className="admin-nav" aria-label={t('Navigation de l’administration')}>
             {adminNavigation.map(({ path, label, icon }) => (
-              <NavLink key={path} to={path} end><span className="admin-nav-icon" aria-hidden="true">{icon}</span>{label}</NavLink>
+              <NavLink key={path} to={path} end><span className="admin-nav-icon" aria-hidden="true">{icon}</span>{t(label)}</NavLink>
             ))}
           </nav>
         </aside>
         <div className="admin-content">
-          {logoutError && <p className="form-status form-error admin-logout-error" role="alert">{logoutError}</p>}
+          {logoutError && <p className="form-status form-error admin-logout-error" role="alert">{t(logoutError)}</p>}
           <Routes>
             <Route index element={<Dashboard onExpired={onExpired} />} />
             <Route path="membres/ajouter" element={<>
@@ -138,6 +158,7 @@ function AdminWorkspace({ session, onExpired }) {
               <AdminHeading title="Adhésions à valider">Examinez les dossiers en attente et acceptez les adhésions.</AdminHeading>
               <AdminMembers key="pending" onExpired={onExpired} pendingOnly />
             </>} />
+            <Route path="membres/:id/modifier" element={<EditMember onExpired={onExpired} />} />
             <Route path="membres" element={<>
               <AdminHeading title="Annuaire des membres" action={<AddMemberLink />}>
                 Recherchez un membre par nom ou par adresse e-mail.
@@ -145,8 +166,8 @@ function AdminWorkspace({ session, onExpired }) {
               <AdminMembers key="directory" onExpired={onExpired} />
             </>} />
             <Route path="comptes" element={<>
-              <AdminHeading title="Créer un compte admin">Le nouveau compte pourra se connecter et gérer les adhésions du BDE.</AdminHeading>
-              <AdminAccountForm onExpired={onExpired} />
+              <AdminHeading title="Comptes admin">Modifiez votre adresse e-mail ou votre mot de passe et créez de nouveaux accès administrateur.</AdminHeading>
+              <AdminAccountSettings session={session} onAccountChanged={onAccountChanged} onExpired={onExpired} />
             </>} />
             <Route path="*" element={<Navigate to={adminPaths.dashboard} replace />} />
           </Routes>
@@ -157,6 +178,7 @@ function AdminWorkspace({ session, onExpired }) {
 }
 
 export default function AdminPage() {
+  const { t } = useLocale()
   const [session, setSession] = useState(undefined)
   const [startupError, setStartupError] = useState('')
   const expired = useCallback(() => {
@@ -178,9 +200,9 @@ export default function AdminPage() {
 
   return (
     <div className="admin-app">
-      {session ? <AdminWorkspace session={session} onExpired={expired} /> : <>
+      {session ? <AdminWorkspace session={session} onAccountChanged={setSession} onExpired={expired} /> : <>
         <AdminTopbar />
-        {session === undefined ? <p className="admin-session-loading" role="status">Vérification de la connexion…</p> :
+        {session === undefined ? <p className="admin-session-loading" role="status">{t('Vérification de la connexion…')}</p> :
           <AdminLogin onLogin={setSession} startupError={startupError} />}
       </>}
     </div>

@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { committees, wholeBde } from '../shared/committees.js'
 import { rules, validateSubmission } from '../shared/form-rules.js'
 import { Arrow, PageIntro } from './PortalPages.jsx'
+import { useLocale } from './i18n.jsx'
 
 const forms = {
   contact: {
@@ -55,6 +56,7 @@ function Field({ name, label, error, limit, multiline, options, ...props }) {
 }
 
 export default function SubmissionPage({ type }) {
+  const { t } = useLocale()
   const form = forms[type]
   const isPartnership = type === 'partnership'
   const [params] = useSearchParams()
@@ -131,28 +133,30 @@ export default function SubmissionPage({ type }) {
   }
 
   function field(name, props) {
-    return <Field name={name} limit={rules[type][name].max} error={errors[name]} {...props} />
+    return <Field name={name} limit={rules[type][name].max} error={errors[name] && t(errors[name])} {...props}
+      label={t(props.label)} placeholder={props.placeholder && t(props.placeholder)} />
   }
 
   return (
-    <section className="shell section form-page">
-      <PageIntro title={form.title}>{form.intro}</PageIntro>
+    <section className="shell section public-form-page">
+      <PageIntro title={t(form.title)}>{t(form.intro)}</PageIntro>
+      <div className="public-form-layout">
       <div className="card submission-card" data-enter>
         {status === 'sent' ? (
           <div className="form-status form-success" role="status" ref={confirmation} tabIndex={-1}>
-            <h2>{form.confirmation}</h2>
-            <p>{form.receipt}</p>
+            <h2>{t(form.confirmation)}</h2>
+            <p>{t(form.receipt)}</p>
             <button className="button" type="button" onClick={() => {
               setFormVersion((version) => version + 1)
               setStatus('editing')
-            }}>{form.again}</button>
+            }}>{t(form.again)}</button>
           </div>
         ) : (
           <form key={formVersion} className="submission-form" ref={formElement} noValidate aria-busy={status === 'sending'} onSubmit={handleSubmit} onChange={(event) => {
             if (errors[event.target.name]) setErrors({ ...errors, [event.target.name]: '' })
             if (notice) setNotice('')
           }}>
-            {notice && <p className="form-status form-error" role="alert">{notice}</p>}
+            {notice && <p className="form-status form-error" role="alert">{t(notice)}</p>}
             {isPartnership && field('organization', { label: 'Organisation', autoComplete: 'organization', placeholder: 'Nom de votre organisation' })}
             <div className="form-row">
               {field('name', { label: isPartnership ? 'Nom du contact' : 'Nom', autoComplete: 'name', placeholder: 'Votre nom complet' })}
@@ -162,16 +166,23 @@ export default function SubmissionPage({ type }) {
               label: 'Comité concerné',
               defaultValue: preferredCommittee,
               options: [
-                <option key={wholeBde} value={wholeBde}>{wholeBde}</option>,
-                ...committees.map(({ name, category }) => <option key={name} value={name}>{name} · {category}</option>),
+                <option key={wholeBde} value={wholeBde}>{t(wholeBde)}</option>,
+                ...committees.map(({ name, category }) => <option key={name} value={name}>{name} · {t(category)}</option>),
               ],
             }) : field('subject', { label: 'Objet', placeholder: 'Sujet de votre demande' })}
             {isPartnership ? field('proposal', { label: 'Votre proposition', multiline: true, placeholder: 'Décrivez votre projet de soutien ou de collaboration…' }) : field('message', { label: 'Message', multiline: true, placeholder: 'Écrivez votre message au bureau…' })}
             <button className="button" type="submit" disabled={status === 'sending'}>
-              {status === 'sending' ? 'Envoi en cours…' : form.submit} <Arrow />
+              {t(status === 'sending' ? 'Envoi en cours…' : form.submit)} <Arrow />
             </button>
           </form>
         )}
+      </div>
+      <aside className="public-note public-form-note" data-enter>
+        <h2>{t(isPartnership ? 'Préparer votre proposition' : 'Préparer votre message')}</h2>
+        <p>{t(isPartnership
+          ? 'Pour préparer votre proposition, précisez l’objectif du projet, le soutien proposé et les dates dont vous disposez. Ces détails aideront le bureau à étudier votre demande.'
+          : 'Indiquez votre comité ou le sujet qui vous intéresse dans votre message. Cela aide le bureau à comprendre votre demande et à l’orienter.')}</p>
+      </aside>
       </div>
     </section>
   )

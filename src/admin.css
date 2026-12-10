@@ -43,7 +43,7 @@
 .admin-topbar button { white-space: nowrap; }
 
 .admin-workspace { display: grid; grid-template-columns: var(--admin-sidebar-width) minmax(0, 1fr); min-height: calc(100vh - var(--admin-topbar-height)); }
-.admin-sidebar { background: var(--surface); border-right: 1px solid var(--admin-border); }
+.admin-sidebar { background: var(--surface); border-inline-end: 1px solid var(--admin-border); }
 .admin-nav { display: grid; gap: .35rem; position: sticky; top: var(--admin-topbar-height); padding: 1.55rem .9rem; }
 .admin-nav a {
   display: flex;
@@ -131,7 +131,7 @@
   background: #123848;
   color: #dceef3;
 }
-.admin-dashboard-hero > img { position: absolute; inset: 0 0 0 auto; z-index: -2; width: 49%; height: 100%; object-fit: cover; object-position: center 59%; }
+.admin-dashboard-hero > img { position: absolute; inset-block: 0; inset-inline-end: 0; z-index: -2; width: 49%; height: 100%; object-fit: cover; object-position: center 59%; }
 .admin-dashboard-hero::before {
   position: absolute;
   inset: 0;
@@ -210,7 +210,7 @@
   font-size: .9rem;
 }
 .admin-member-list { --member-columns: minmax(0, 1.5fr) minmax(5rem, .85fr) auto; margin: 0; padding: 0; list-style: none; }
-.admin-member-list[data-actions='true'] { --member-columns: minmax(0, 1.5fr) minmax(5rem, .85fr) auto minmax(0, 5.8rem); }
+.admin-member-list[data-actions='true'] { --member-columns: minmax(0, 1.5fr) minmax(5rem, .85fr) auto minmax(8rem, 11.5rem); }
 .admin-member {
   display: grid;
   grid-template-columns: var(--member-columns);
@@ -253,6 +253,8 @@
 }
 .admin-member-status::before { width: .36rem; height: .36rem; border-radius: 50%; background: currentColor; content: ''; }
 .admin-member-status[data-status='accepted'] { background: #e4f4e9; color: #255b42; }
+.admin-row-actions { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: .35rem; }
+.admin-row-actions .admin-secondary { min-height: 2.6rem; padding-inline: .55rem; }
 .admin-member .admin-accept { min-height: 2.6rem; padding-inline: .4rem; border-color: #bddbc9; color: #255b42; }
 .admin-member .admin-accept:hover:not(:disabled) { border-color: #45845f; background: #edf8f0; }
 .admin-pagination { border-top: 1px solid var(--admin-border); color: var(--muted); font-size: .85rem; }
@@ -274,6 +276,8 @@
 .admin-member-form-grid { display: grid; grid-template-columns: minmax(0, 1.09fr) minmax(0, .91fr); gap: clamp(1rem, 2vw, 1.5rem); }
 .admin-form-actions { display: flex; justify-content: end; align-items: center; flex-wrap: wrap; gap: .65rem; }
 .admin-account-form { max-width: 35rem; }
+.admin-form-subheading, .admin-account-intro { padding-top: .6rem; border-top: 1px solid var(--admin-border); }
+.admin-account-intro p { margin-top: .35rem; color: var(--muted); }
 .admin-upload {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -301,7 +305,7 @@
 @media (max-width: 840px) {
   .admin-app { --admin-topbar-height: 4rem; }
   .admin-workspace { grid-template-columns: minmax(0, 1fr); }
-  .admin-sidebar { border-right: 0; border-bottom: 1px solid var(--admin-border); }
+  .admin-sidebar { border-inline-end: 0; border-bottom: 1px solid var(--admin-border); }
   .admin-nav { position: static; grid-template-columns: repeat(3, minmax(0, 1fr)); padding: .55rem 1rem; }
   .admin-nav a { min-height: 2.6rem; }
   .admin-topbar .admin-user { display: none; }
@@ -315,6 +319,7 @@
   .admin-topbar-controls { gap: .4rem; }
   .admin-topbar-controls .admin-secondary { min-height: 2.35rem; padding-inline: .48rem; font-size: .75rem; }
   .admin-site-link { font-size: .77rem; }
+  .admin-topbar-controls .language-select { max-width: 5.6rem; min-height: 2.35rem; padding-inline: .35rem; font-size: .78rem; }
   .admin-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); padding-inline: .7rem; }
   .admin-nav a { padding-inline: .4rem; gap: .4rem; font-size: .82rem; }
   .admin-nav-icon { width: 1.45rem; height: 1.45rem; }
@@ -330,7 +335,8 @@
   .admin-metric-number { margin-top: .37rem; font-size: 1.65rem; }
   .admin-member { grid-template-columns: minmax(0, 1fr) auto; gap: .42rem .6rem; }
   .admin-member-identity { grid-column: 1 / -1; }
-  .admin-member .admin-accept { grid-column: 1 / -1; justify-self: end; min-height: 2.5rem; padding-inline: .7rem; }
+  .admin-row-actions { grid-column: 1 / -1; }
+  .admin-row-actions .admin-secondary { min-height: 2.5rem; }
   .admin-login, .admin-member-form-grid { grid-template-columns: minmax(0, 1fr); }
   .admin-login-photo { display: none; }
   .admin-search { max-width: none; }

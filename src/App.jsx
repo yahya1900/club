@@ -1,9 +1,14 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
 import AdminPage, { adminNavigation } from './AdminPage.jsx'
+import { LanguageSwitcher, useLocale } from './i18n.jsx'
+import './public.css'
+
+gsap.registerPlugin(ScrollTrigger)
 
 const navigation = [
   { path: '/', label: 'Accueil' },
@@ -14,14 +19,16 @@ const navigation = [
 ]
 
 function NavigationLinks({ onNavigate }) {
+  const { t } = useLocale()
   return navigation.map(({ path, label }) => (
     <NavLink key={path} to={path} end className={path === '/contact' ? 'nav-contact' : undefined} onClick={onNavigate}>
-      {label}
+      {t(label)}
     </NavLink>
   ))
 }
 
 function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick }) {
+  const { t } = useLocale()
   return (
     <Link to="/" className="brand" onClick={onClick}>
       <span className="brand-mark">
@@ -29,13 +36,14 @@ function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClic
       </span>
       <span className="brand-label">
         <strong>BDE FMDR</strong>
-        <span>{description}</span>
+        <span>{t(description)}</span>
       </span>
     </Link>
   )
 }
 
 function Header() {
+  const { t } = useLocale()
   const [menuOpen, setMenuOpen] = useState(false)
   const menuButton = useRef(null)
 
@@ -58,18 +66,21 @@ function Header() {
     >
       <div className="shell header-inner">
         <Brand onClick={closeMenu} />
-        <button
+        <div className="public-header-controls">
+          <LanguageSwitcher />
+          <button
           ref={menuButton}
           type="button"
           className="menu-toggle"
           aria-controls="primary-navigation"
           aria-expanded={menuOpen}
-          aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
+          aria-label={t(menuOpen ? 'Fermer le menu' : 'Ouvrir le menu')}
           onClick={() => setMenuOpen((open) => !open)}
         >
           <span className="menu-icon" aria-hidden="true" />
-        </button>
-        <nav id="primary-navigation" className="primary-nav" aria-label="Navigation principale" data-open={menuOpen}>
+          </button>
+        </div>
+        <nav id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
           <NavigationLinks onNavigate={(event) => {
             if (menuOpen && event.currentTarget.getAttribute('aria-current') === 'page') {
               menuButton.current.focus()
@@ -83,17 +94,19 @@ function Header() {
 }
 
 function Footer() {
+  const { t } = useLocale()
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
         <Brand description="Bureau des étudiants de la Faculté de médecine dentaire de Rabat" />
-        <nav className="footer-nav" aria-label="Liens de pied de page"><NavigationLinks /></nav>
+        <nav className="footer-nav" aria-label={t('Liens de pied de page')}><NavigationLinks /></nav>
       </div>
     </footer>
   )
 }
 
 export default function App() {
+  const { t, language } = useLocale()
   const { pathname, search } = useLocation()
   const story = /^\/nos-actions\/?$/i.test(pathname) && new URLSearchParams(search).get('action') === 'errachidia'
   const page = story ? '/nos-actions?errachidia' : pathname
@@ -104,33 +117,43 @@ export default function App() {
   useLayoutEffect(() => {
     const media = gsap.matchMedia(main.current)
     media.add('(prefers-reduced-motion: no-preference)', () => {
-      gsap.from('[data-enter]', {
-        opacity: 0,
-        y: 12,
-        duration: 0.42,
-        stagger: 0.07,
-        ease: 'power2.out',
-        clearProps: 'opacity,transform',
+      const hero = main.current.querySelector('[data-hero]')
+      if (hero) {
+        gsap.timeline({ defaults: { ease: 'power3.out', clearProps: 'opacity,transform' } })
+          .from(hero.querySelectorAll('[data-hero-copy]'), { opacity: 0, y: 18, duration: 0.5, stagger: 0.07 })
+          .from(hero.querySelector('[data-hero-photo]'), { opacity: 0, y: 15, duration: 0.65 }, 0.12)
+      }
+      const entries = main.current.querySelectorAll('[data-enter]')
+      if (entries.length) gsap.from(entries, {
+        opacity: 0, y: 10, duration: 0.36, stagger: 0.06, ease: 'power2.out', clearProps: 'opacity,transform',
       })
+      for (const section of main.current.querySelectorAll('[data-reveal]')) {
+        const items = section.querySelectorAll('[data-reveal-item]')
+        gsap.from(items.length ? items : section, {
+          scrollTrigger: { trigger: section, start: 'top 92%', once: true },
+          opacity: 0, y: 14, duration: 0.44, stagger: 0.05, ease: 'power2.out', clearProps: 'opacity,transform',
+        })
+      }
     })
     return () => media.revert()
-  }, [page])
+  }, [page, language])
 
   useEffect(() => {
     const path = pathname.toLowerCase().replace(/\/$/, '') || '/'
     const title = isAdmin ? (adminNavigation.find((item) => item.path === path)?.label ?? 'Administration')
       : navigation.find((item) => item.path === path)?.label
-    document.title = `${story ? 'Caravane à Errachidia' : title ?? 'Page introuvable'} · BDE FMDR`
+    document.title = `${t(story ? 'Avec DentAid, en caravane à Errachidia' : title ?? 'Page introuvable')} · BDE FMDR`
+    document.querySelector('meta[name="description"]').content = t('La vie étudiante et les actions des quatre comités du BDE de la Faculté de médecine dentaire de Rabat.')
     if (previousPage.current !== page) {
       previousPage.current = page
       window.scrollTo(0, 0)
       main.current.focus({ preventScroll: true })
     }
-  }, [isAdmin, page, pathname, story])
+  }, [isAdmin, page, pathname, story, t])
 
   return (
     <>
-      <a className="skip-link" href="#contenu">Aller au contenu</a>
+      <a className="skip-link" href="#contenu">{t('Aller au contenu')}</a>
       {!isAdmin && <Header key={page} />}
       <main id="contenu" ref={main} tabIndex={-1}>
         <Routes>
@@ -142,8 +165,8 @@ export default function App() {
           <Route path="/admin/*" element={<AdminPage />} />
           <Route path="*" element={
             <div className="shell section">
-              <PageIntro title="Page introuvable" />
-              <Link className="text-link" to="/">Retour à l’accueil</Link>
+              <PageIntro title={t('Page introuvable')} />
+              <Link className="text-link" to="/">{t('Retour à l’accueil')}</Link>
             </div>
           } />
         </Routes>

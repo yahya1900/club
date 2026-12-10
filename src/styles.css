@@ -44,7 +44,7 @@ h3 { font-size: 1.5rem; }
 .skip-link {
   position: fixed;
   top: .75rem;
-  left: var(--gutter);
+  inset-inline-start: var(--gutter);
   z-index: 5;
   padding: .5rem 1rem;
   color: white;
@@ -310,7 +310,7 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .form-success { background: #e8f6ed; color: #0b3d1e; }
 .form-success .button { margin-top: .5rem; }
 
-@media (max-width: 900px) {
+@media (max-width: 1060px) {
   :root { --header-height: 4.25rem; }
   .header-inner { gap: .75rem; }
   .site-header .brand { --brand-mark-size: 2.5rem; }

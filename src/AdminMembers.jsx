@@ -1,27 +1,28 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { rules } from '../shared/form-rules.js'
-import { adminError, adminPaths, adminRequest, useAdminQuery } from './admin-data.js'
+import { adminError, adminPaths, adminRequest, memberEditPath, useAdminQuery } from './admin-data.js'
 import { Arrow } from './PortalPages.jsx'
+import { useLocale } from './i18n.jsx'
 
 const statusFilters = { all: 'Tous', pending: 'En attente', accepted: 'Acceptés' }
-const formatCount = new Intl.NumberFormat('fr-MA')
-
 export function MemberListMessage({ title, children, symbol = '≡' }) {
+  const { t } = useLocale()
   return (
     <div className="admin-list-message">
       <span className="admin-empty-icon" aria-hidden="true">{symbol}</span>
-      <p><strong>{title}</strong></p>
+      <p><strong>{t(title)}</strong></p>
       {children}
     </div>
   )
 }
 
-export function MemberListError({ error, onRetry }) {
+export function MemberListError({ error, onRetry, title = 'Impossible de charger les membres' }) {
+  const { t } = useLocale()
   return (
-    <MemberListMessage title="Impossible de charger les membres" symbol="!">
-      <p role="alert">{error}</p>
-      <button className="admin-secondary" type="button" onClick={onRetry}>Réessayer</button>
+    <MemberListMessage title={title} symbol="!">
+      <p role="alert">{t(error)}</p>
+      <button className="admin-secondary" type="button" onClick={onRetry}>{t('Réessayer')}</button>
     </MemberListMessage>
   )
 }
@@ -39,26 +40,30 @@ function MemberAvatar({ member }) {
 }
 
 export function MemberList({ members, onAccept, accepting, compact = false }) {
+  const { t } = useLocale()
   return (
-    <ul className="admin-member-list" data-actions={Boolean(onAccept)} aria-label="Liste des membres">
+    <ul className="admin-member-list" data-actions={!compact} aria-label={t('Liste des membres')}>
       {members.map((member) => (
         <li className="admin-member" key={member.id}>
           <div className="admin-member-identity">
             <MemberAvatar member={member} />
             <div>
-              <strong>{member.name}</strong>
-              <p>{member.email}</p>
-              {!compact && member.description && <p className="admin-member-description">{member.description}</p>}
+              <strong><bdi>{member.name}</bdi></strong>
+              <p><bdi>{member.email}</bdi></p>
+              {!compact && member.description && <p className="admin-member-description" dir="auto">{member.description}</p>}
             </div>
           </div>
-          <span className="admin-member-committee">{member.committee}</span>
+          <span className="admin-member-committee">{t(member.committee)}</span>
           <span className="admin-member-status" data-status={member.status}>
-            {member.status === 'accepted' ? 'Accepté' : 'En attente'}
+            {t(member.status === 'accepted' ? 'Accepté' : 'En attente')}
           </span>
-          {onAccept && member.status === 'pending' && <button type="button" className="admin-secondary admin-accept"
-            disabled={Boolean(accepting)} aria-label={`Accepter ${member.name}`} onClick={() => onAccept(member)}>
-            <span aria-hidden="true">✓</span> {accepting === member.id ? 'Validation…' : 'Accepter'}
-          </button>}
+          {!compact && <div className="admin-row-actions">
+            <Link className="admin-secondary" to={memberEditPath(member.id)} aria-label={t('Modifier {name}', { name: member.name })}>{t('Modifier')}</Link>
+            {onAccept && member.status === 'pending' && <button type="button" className="admin-secondary admin-accept"
+              disabled={Boolean(accepting)} aria-label={t('Accepter {name}', { name: member.name })} onClick={() => onAccept(member)}>
+              <span aria-hidden="true">✓</span> {t(accepting === member.id ? 'Validation…' : 'Accepter')}
+            </button>}
+          </div>}
         </li>
       ))}
     </ul>
@@ -66,6 +71,7 @@ export function MemberList({ members, onAccept, accepting, compact = false }) {
 }
 
 export function AdminMembers({ onExpired, pendingOnly = false }) {
+  const { t, number } = useLocale()
   const [params, setParams] = useSearchParams()
   const requestedStatus = params.get('statut')
   const requestedPage = Number(params.get('page'))
@@ -102,7 +108,7 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
     setFeedback(null)
     try {
       await adminRequest(`/members/${member.id}/accept`, { body: {} })
-      setFeedback({ text: `L’adhésion de ${member.name} a été validée.` })
+      setFeedback({ text: 'L’adhésion de {name} a été validée.', values: { name: member.name } })
       if (status === 'pending' && page > 1 && data.members.length === 1) {
         updateFilters({ page: page > 2 ? page - 1 : '' })
       } else reload()
@@ -125,43 +131,43 @@ export function AdminMembers({ onExpired, pendingOnly = false }) {
   return (
     <div className="admin-page-stack">
       {feedback && <p className={`form-status ${feedback.error ? 'form-error' : 'form-success'}`}
-        role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
-      <section className="panel admin-list-panel" aria-label={pendingOnly ? 'Adhésions en attente' : 'Annuaire des membres'}>
+        role={feedback.error ? 'alert' : 'status'}>{t(feedback.text, feedback.values)}</p>}
+      <section className="panel admin-list-panel" aria-label={t(pendingOnly ? 'Adhésions en attente' : 'Annuaire des membres')}>
         <div className="admin-list-toolbar">
-          {!pendingOnly && <div className="admin-list-filters" role="group" aria-label="Filtrer les membres par statut">
+          {!pendingOnly && <div className="admin-list-filters" role="group" aria-label={t('Filtrer les membres par statut')}>
             {Object.entries(statusFilters).map(([value, label]) => (
               <button key={value} type="button" aria-pressed={status === value}
                 disabled={Boolean(accepting)} onClick={() => updateFilters({ statut: value === 'all' ? '' : value, page: '' })}>
-                {label}
+                {t(label)}
               </button>
             ))}
           </div>}
           <form className="admin-search" role="search" onSubmit={submitSearch}>
             <input key={search} name="q" type="search" defaultValue={search} maxLength={rules.member.email.max}
-              placeholder="Nom ou e-mail" aria-label="Rechercher par nom ou e-mail" />
-            <button className="admin-secondary" type="submit" disabled={Boolean(accepting)}>Rechercher</button>
+              placeholder={t('Nom ou e-mail')} aria-label={t('Rechercher par nom ou e-mail')} />
+            <button className="admin-secondary" type="submit" disabled={Boolean(accepting)}>{t('Rechercher')}</button>
           </form>
           {search && <button className="admin-inline-link" type="button" disabled={Boolean(accepting)}
-            onClick={() => updateFilters({ q: '', page: '' })}>Effacer la recherche</button>}
+            onClick={() => updateFilters({ q: '', page: '' })}>{t('Effacer la recherche')}</button>}
         </div>
         {error ? <MemberListError error={error} onRetry={reload} /> : !data ?
-          <p className="admin-list-loading" role="status">Chargement des membres…</p> : data.members.length ? (
+          <p className="admin-list-loading" role="status">{t('Chargement des membres…')}</p> : data.members.length ? (
             <>
               <MemberList members={data.members} onAccept={accept} accepting={accepting} />
               <div className="admin-pagination">
-                <p role="status">{formatCount.format(data.total)} {data.total === 1 ? 'membre' : 'membres'}</p>
+                <p role="status">{t('Membres : {count}', { count: number(data.total) })}</p>
                 {lastPage > 1 && <div className="admin-pagination-controls">
                   <button className="admin-secondary" type="button" disabled={page === 1 || Boolean(accepting)}
-                    onClick={() => updateFilters({ page: page > 2 ? page - 1 : '' })}>Précédent</button>
-                  <span>Page {page} sur {lastPage}</span>
+                    onClick={() => updateFilters({ page: page > 2 ? page - 1 : '' })}>{t('Précédent')}</button>
+                  <span>{t('Page {page} sur {total}', { page: number(page), total: number(lastPage) })}</span>
                   <button className="admin-secondary" type="button" disabled={page >= lastPage || Boolean(accepting)}
-                    onClick={() => updateFilters({ page: page + 1 })}>Suivant</button>
+                    onClick={() => updateFilters({ page: page + 1 })}>{t('Suivant')}</button>
                 </div>}
               </div>
             </>
           ) : <MemberListMessage title={emptyTitle} symbol={status === 'pending' && !search ? '✓' : '≡'}>
-            {search ? <p>Essayez un autre nom ou une autre adresse e-mail.</p> : status === 'all' &&
-              <Link to={adminPaths.add} className="admin-inline-link">Ajouter le premier membre <Arrow /></Link>}
+            {search ? <p>{t('Essayez un autre nom ou une autre adresse e-mail.')}</p> : status === 'all' &&
+              <Link to={adminPaths.add} className="admin-inline-link">{t('Ajouter le premier membre')} <Arrow /></Link>}
           </MemberListMessage>}
       </section>
     </div>

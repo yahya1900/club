@@ -8,12 +8,14 @@ export const adminPaths = {
   accounts: '/admin/comptes',
 }
 
+export const memberEditPath = (id) => `${adminPaths.directory}/${id}/modifier`
+
 export const requestError = 'Connexion au serveur impossible. Réessayez dans quelques instants.'
 
-export async function adminRequest(path, { body, signal } = {}) {
+export async function adminRequest(path, { body, signal, method = 'POST' } = {}) {
   const response = await fetch(`/api/admin${path}`, {
     signal,
-    ...(body && { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
+    ...(body && { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }),
   })
   const data = await response.json().catch(() => null)
   if (!response.ok || !data) {
