@@ -1,21 +1,35 @@
-.glass, .glass-icon {
+.glass, .glass-icon, .glass-dock {
   --glass-fill: var(--surface-muted);
-  --glass-tint: #eaf5fab0;
-  --glass-edge: #bdd5e0;
-  --glass-shine: #ffffffa8;
+  --glass-tint: #eaf5fa39;
+  --glass-edge: #8eacbd80;
+  --glass-rim-light: #fffffff5;
+  --glass-rim-dark: #5f8da547;
+  --glass-top: #ffffff9c;
+  --glass-bottom: #a9dfef52;
   --glass-ink: var(--ink);
-  --glass-shadow: #12384b17;
+  --glass-shadow: #12384b24;
+  --glass-blur: 9px;
+  position: relative;
+  min-inline-size: 0;
+  border: 1px solid var(--glass-edge);
+  border-radius: 99rem;
+  background-color: var(--glass-fill);
+  background-image:
+    radial-gradient(110% 150% at 12% -55%, var(--glass-top), transparent 79%),
+    radial-gradient(110% 155% at 95% 144%, var(--glass-bottom), transparent 82%);
+  box-shadow:
+    inset 0 2px 5px -3px var(--glass-rim-light),
+    inset 0 -6px 12px -10px var(--glass-rim-dark),
+    0 1px 3px #12384b17,
+    0 .4rem 1rem var(--glass-shadow);
+  color: var(--glass-ink);
+}
+
+.glass, .glass-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: .52rem;
-  min-inline-size: 0;
-  border: 1px solid var(--glass-edge);
-  border-radius: var(--control-radius);
-  background-color: var(--glass-fill);
-  background-image: linear-gradient(155deg, var(--glass-shine) 0%, transparent 65%);
-  box-shadow: inset 0 1px 0 var(--glass-shine), inset 0 -1px 0 #12384b14, 0 .22rem .6rem var(--glass-shadow);
-  color: var(--glass-ink);
 }
 
 .glass {
@@ -25,70 +39,117 @@
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
-  transition: background-color .18s ease, box-shadow .18s ease, transform .18s ease, border-color .18s ease;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .22s ease, box-shadow .22s ease, transform .2s ease, border-color .2s ease;
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass, .glass-icon, .glass-dock {
+    background-color: var(--glass-tint);
+    -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+    backdrop-filter: blur(var(--glass-blur)) saturate(1.5);
+  }
+}
+
+@supports (mask-composite: exclude) {
+  :is(.glass, .glass-icon, .glass-dock)::after {
+    position: absolute;
+    inset: 0;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(from 218deg,
+      var(--glass-rim-dark), transparent 13%, var(--glass-rim-light) 26%, transparent 44%,
+      var(--glass-rim-dark) 57%, var(--glass-rim-light) 77%, transparent 91%, var(--glass-rim-dark));
+    mask: linear-gradient(white 0 0) content-box, linear-gradient(white 0 0);
+    mask-composite: exclude;
+    pointer-events: none;
+    content: '';
+  }
 }
 
 .glass--primary {
   --glass-fill: var(--ink);
-  --glass-tint: #12384bef;
-  --glass-edge: #176485;
-  --glass-shine: #a9dfef3d;
+  --glass-tint: #12384bd9;
+  --glass-edge: #176485ab;
+  --glass-rim-light: #c7edf7d1;
+  --glass-rim-dark: #12384b82;
+  --glass-top: #a9dfef40;
+  --glass-bottom: #a9dfef32;
   --glass-ink: var(--on-dark);
-  --glass-shadow: #12384b36;
+  --glass-shadow: #12384b43;
 }
 
 .glass--light {
   --glass-fill: #d3edf4;
-  --glass-tint: #d3edf4ef;
-  --glass-edge: #e5f2f8;
+  --glass-tint: #d3edf4c7;
+  --glass-edge: #e5f2f8cb;
+  --glass-shadow: #12384b35;
 }
 
 .glass--on-dark {
   --glass-fill: #20566f;
-  --glass-tint: #20566fa3;
-  --glass-edge: #a9dfef73;
-  --glass-shine: #a9dfef32;
+  --glass-tint: #20566f54;
+  --glass-edge: #a9dfef7d;
+  --glass-rim-light: #d5f2fabc;
+  --glass-rim-dark: #17648592;
+  --glass-top: #eefaff4a;
+  --glass-bottom: #a9dfef2f;
   --glass-ink: var(--on-dark);
-  --glass-shadow: #12384b3d;
+  --glass-shadow: #12384b49;
+  --glass-blur: 7px;
 }
 
 .glass--quiet {
   --glass-fill: var(--background);
-  --glass-tint: #f8fbfc75;
-  --glass-edge: #cedfe769;
-  --glass-shine: #ffffff65;
-  --glass-shadow: #12384b08;
+  --glass-tint: #f8fbfc66;
+  --glass-edge: #cedfe76b;
+  --glass-top: #ffffff75;
+  --glass-shadow: #12384b11;
 }
 
 .glass:is([aria-pressed='true'], [aria-current='page']):not(.glass--primary, .glass--on-dark) {
   --glass-fill: #d3edf4;
-  --glass-tint: #d3edf4d9;
-  --glass-edge: #92bdcf;
+  --glass-tint: #a9dfef89;
+  --glass-edge: #82b5c880;
+}
+
+.glass-dock {
+  --glass-fill: var(--background);
+  --glass-tint: #eaf5faaf;
+  --glass-blur: 15px;
+}
+
+.glass-dock .glass--quiet:not([aria-current='page'], [aria-pressed='true'], :hover, :focus-visible) {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+.glass-dock .glass--quiet:not([aria-current='page'], [aria-pressed='true'], :hover, :focus-visible)::after {
+  visibility: hidden;
 }
 
 .glass[aria-pressed='true'] { border-color: var(--accent); }
-.glass:disabled { opacity: .55; cursor: not-allowed; box-shadow: inset 0 1px 0 var(--glass-shine); }
-.glass:active:not(:disabled) { transform: translateY(1px); box-shadow: inset 0 2px 5px #12384b31; }
-.glass:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.glass:disabled, .glass-select:has(:disabled) { opacity: .55; cursor: not-allowed; box-shadow: inset 0 1px 0 var(--glass-rim-light); }
+.glass:active:not(:disabled, .glass-select) {
+  transform: translateY(1px) scale(.97);
+  box-shadow: inset 0 2px 6px #12384b32, inset 0 -1px 0 var(--glass-rim-light);
+}
+.glass:focus-visible, .glass-select:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 :is(.glass--on-dark, .glass--light):focus-visible { outline-color: var(--light-accent); }
 
-@supports (backdrop-filter: blur(1px)) {
-  .glass, .glass-icon {
-    background-color: var(--glass-tint);
-    backdrop-filter: blur(12px) saturate(1.12);
-  }
-}
-
 @media (hover: hover) {
-  .glass:hover:not(:disabled, :active) {
+  .glass:hover:not(:disabled, :active, .glass-select) {
     border-color: var(--accent);
     transform: translateY(-2px);
-    box-shadow: inset 0 1px 0 var(--glass-shine), 0 .38rem .85rem var(--glass-shadow);
+    box-shadow: inset 0 2px 6px -1px var(--glass-rim-light), 0 .5rem 1rem var(--glass-shadow);
   }
   :is(.glass--on-dark, .glass--light):hover:not(:active) { border-color: var(--light-accent); }
 }
 
-.glass svg, .glass-icon svg, .glass-select > svg {
+.glass svg, .glass-icon svg {
   flex: none;
   width: 1.08rem;
   height: 1.08rem;
@@ -97,28 +158,52 @@
 
 .glass-icon { inline-size: 2.55rem; block-size: 2.55rem; flex: none; }
 .glass-icon-button { inline-size: var(--control-height); padding: 0; }
-.glass-select { display: block; position: relative; min-inline-size: 0; }
-.glass-select > select { appearance: none; padding-inline-end: 2rem; text-align: start; cursor: pointer; }
+.glass-select { display: block; padding: 0; text-align: start; }
+.glass-select > select {
+  display: block;
+  appearance: none;
+  min-block-size: calc(var(--control-height) - 2px);
+  max-inline-size: 100%;
+  padding: .45rem 2.05rem .45rem .85rem;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.glass-select > select:focus-visible { outline: none; }
+.glass-select > select:disabled { cursor: not-allowed; }
 .glass-select > svg {
   position: absolute;
   inset-block-start: 50%;
-  inset-inline-end: .64rem;
+  inset-inline-end: .68rem;
   color: var(--accent);
   transform: translateY(-50%);
   pointer-events: none;
   width: .95rem;
   height: .95rem;
 }
-
 .field .glass-select > select {
   padding-inline-end: 2.2rem;
-  border-color: var(--glass-edge);
-  background-color: var(--glass-fill);
-  color: var(--glass-ink);
+  border: 0;
+  background: transparent;
+  font-weight: 500;
 }
+.field .glass-select:has(select[aria-invalid='true']) { border-color: #ba1a1a; }
 
-.field .glass-select > select[aria-invalid='true'] { border-color: #ba1a1a; }
+@media (prefers-reduced-transparency: reduce) {
+  .glass, .glass-icon, .glass-dock {
+    background-color: var(--glass-fill);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .glass:hover:not(:disabled, :active), .glass:active:not(:disabled) { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .glass, .glass-icon, .glass-dock { border-color: ButtonText; }
+  :is(.glass, .glass-icon, .glass-dock)::after { display: none; }
 }

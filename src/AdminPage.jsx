@@ -149,7 +149,7 @@ function AdminWorkspace({ session, onAccountChanged, onExpired }) {
             {navOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
             {t('Menu')}
           </GlassButton>
-          <nav id="admin-navigation" className="admin-nav" data-open={navOpen} aria-label={t('Navigation de l’administration')}>
+          <nav id="admin-navigation" className="admin-nav glass-dock" data-open={navOpen} aria-label={t('Navigation de l’administration')}>
             {adminNavigation.map(({ path, label, icon: Icon }) => (
               <GlassLink as={NavLink} variant="quiet" key={path} to={path} end onClick={(event) => {
                 if (event.currentTarget.getAttribute('aria-current') === 'page' && navToggle.current.getClientRects().length) navToggle.current.focus()

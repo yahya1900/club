@@ -88,7 +88,7 @@ export default function HomeTeam({ members }) {
           aria-label={t('Galerie de profils')} aria-describedby={count > 1 ? 'team-instructions' : undefined}>
           {members.map(({ id, name, role, photo }, index) => {
             const offset = (index - current) * (isRtl ? -1 : 1)
-            const angle = Math.max(-38, Math.min(38, offset * -14))
+            const angle = Math.max(-43, Math.min(43, offset * -18))
             return (
               <li key={id} tabIndex={0} className="team-card" style={{ '--team-angle': `${angle}deg` }}
                 onFocus={() => goTo(index)} onKeyDown={(event) => handleKey(event, index)}>

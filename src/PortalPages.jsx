@@ -13,9 +13,9 @@ function actionLink(params = {}) {
   return query ? `${actionsPath}?${query}` : actionsPath
 }
 
-export function PageIntro({ title, children }) {
+export function PageIntro({ title, children, featured = false }) {
   return (
-    <div className="page-intro" data-enter>
+    <div className={featured ? 'page-intro page-intro--featured' : 'page-intro'} data-enter>
       <h1>{title}</h1>
       {children && <p>{children}</p>}
     </div>
@@ -38,19 +38,20 @@ export function Photo({ image, eager = false }) {
 }
 
 function HeroBands() {
+  const forum = actions.find(({ id }) => id === 'forum')
   return (
     <figure className="hero-bands" data-hero-photo>
       <svg className="hero-band-geometry" aria-hidden="true" width="0" height="0">
         <defs>
           <clipPath id="home-hero-bands" clipPathUnits="objectBoundingBox" transform="scale(.001666667 .002)">
-            <rect x="81.5" y="47" width="97" height="308" rx="48.5" transform="rotate(38 130 201)" />
-            <rect x="188.5" y="30.5" width="101" height="411" rx="50.5" transform="rotate(38 239 236)" />
-            <rect x="302.5" y="47" width="101" height="430" rx="50.5" transform="rotate(38 353 262)" />
-            <rect x="412" y="121" width="94" height="342" rx="47" transform="rotate(38 459 292)" />
+            <rect x="69" y="45" width="94" height="302" rx="47" transform="rotate(38 116 196)" />
+            <rect x="173" y="17" width="124" height="426" rx="62" transform="rotate(38 235 230)" />
+            <rect x="312" y="40" width="96" height="436" rx="48" transform="rotate(38 360 258)" />
+            <rect x="434" y="110" width="96" height="340" rx="48" transform="rotate(38 482 280)" />
           </clipPath>
         </defs>
       </svg>
-      <Photo image={studentLifePhoto} eager />
+      <Photo image={forum} eager />
     </figure>
   )
 }
@@ -220,7 +221,7 @@ export function Committees() {
   const { t } = useLocale()
   return (
     <section className="shell section">
-      <PageIntro title={t('Nos comités')}>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</PageIntro>
+      <PageIntro title={t('Nos comités')} featured>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</PageIntro>
       <aside className="public-note">
         <strong>{t('Choisir un comité')}</strong>
         <p>{t('Partez des activités qui vous intéressent. Les fiches présentent le rôle des comités et renvoient vers leurs actions pour vous aider à trouver votre place.')}</p>
@@ -304,11 +305,11 @@ export function Actions() {
 
   return (
     <section className="shell section">
-      <PageIntro title={t('Nos actions')}>{t('Retrouvez en images les projets des quatre comités, des premières rencontres à la faculté aux missions dentaires sur le terrain.')}</PageIntro>
+      <PageIntro title={t('Nos actions')} featured>{t('Retrouvez en images les projets des quatre comités, des premières rencontres à la faculté aux missions dentaires sur le terrain.')}</PageIntro>
       <p className="public-archive-note">{t('Utilisez les filtres pour retrouver les initiatives d’un comité. Chaque fiche explique comment le projet s’inscrit dans la vie étudiante.')}</p>
-      <div className="filters" role="group" aria-label={t('Filtrer les actions par comité')}>
+      <div className="filters glass-dock" role="group" aria-label={t('Filtrer les actions par comité')}>
         {filters.map(({ name, value }) => (
-          <GlassButton key={name} aria-pressed={selected === value} onClick={() => {
+          <GlassButton key={name} variant="quiet" aria-pressed={selected === value} onClick={() => {
             if (selected !== value) setParams(value ? { comite: value } : {})
           }}>{t(name)}</GlassButton>
         ))}

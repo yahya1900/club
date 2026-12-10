@@ -24,8 +24,8 @@ export function GlassIconButton({ icon: Icon, label, ...props }) {
 
 export function GlassSelect({ className, ...props }) {
   return (
-    <span className="glass-select">
-      <select className={glassClass('soft', className)} {...props} />
+    <span className="glass glass--soft glass-select">
+      <select className={className} {...props} />
       <ChevronDown aria-hidden="true" />
     </span>
   )

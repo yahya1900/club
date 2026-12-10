@@ -4,8 +4,7 @@ import { CircleCheck, Send } from 'lucide-react'
 import { committees, wholeBde } from '../shared/committees.js'
 import { validateSubmission } from '../shared/form-rules.js'
 import { Arrow, GlassButton, GlassIcon, GlassLink, GlassSelect } from './Glass.jsx'
-import { PageIntro, Photo } from './PortalPages.jsx'
-import { featuredAction } from './content.js'
+import { PageIntro } from './PortalPages.jsx'
 import { useLocale } from './i18n.jsx'
 
 const forms = {
@@ -206,13 +205,15 @@ export default function SubmissionPage({ type }) {
       <section className="partner-hero" data-hero aria-labelledby="partner-title">
         <div className="shell partner-poster">
           <div className="partner-poster-copy">
-            <h1 id="partner-title" data-hero-copy>{t('Devenir partenaire')}</h1>
+            <h1 id="partner-title" data-hero-copy><span>{t('Devenir')}{' '}</span>{t('partenaire')}</h1>
             <p data-hero-copy>{t(form.intro)}</p>
             <div data-hero-copy>
-              <GlassLink href="#formulaire-partenariat" variant="light">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
+              <GlassLink href="#formulaire-partenariat" variant="on-dark">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
             </div>
           </div>
-          <div className="partner-poster-photo" data-hero-photo><Photo image={featuredAction} eager /></div>
+        </div>
+        <div className="partner-poster-photo" data-hero-photo>
+          <img src="/images/partenariat-poignee.webp" width="1500" height="500" alt="" fetchPriority="high" decoding="async" />
         </div>
       </section>
       <section id="formulaire-partenariat" className="shell section partner-workspace" tabIndex={-1}

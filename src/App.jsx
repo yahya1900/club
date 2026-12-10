@@ -22,10 +22,10 @@ const navigation = [
 
 const [home, about, committees, actions, partnerships, contact] = navigation
 
-function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick }) {
+function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick, floating = false }) {
   const { t } = useLocale()
   return (
-    <Link to="/" className="brand" onClick={onClick}>
+    <Link to="/" className={floating ? 'brand glass-dock' : 'brand'} onClick={onClick}>
       <span className="brand-mark">
         <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
       </span>
@@ -88,7 +88,7 @@ function Header() {
       }}
     >
       <div className="shell header-inner">
-        <Brand onClick={closeMenu} />
+        <Brand onClick={closeMenu} floating />
         <GlassButton
           ref={menuButton}
           type="button"
@@ -101,7 +101,7 @@ function Header() {
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           <span aria-hidden="true">{t('Menu')}</span>
         </GlassButton>
-        <nav ref={menu} id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
+        <nav ref={menu} id="primary-navigation" className="primary-nav glass-dock" aria-label={t('Navigation principale')} data-open={menuOpen}>
           {navigation.map(({ path, label }) => (
             <GlassLink key={path} as={NavLink} variant={path === contact.path ? 'primary' : 'quiet'} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
               {t(label)}
