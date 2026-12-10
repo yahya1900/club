@@ -16,6 +16,12 @@ export const rules = {
     committee: { options: [wholeBde, ...committees.map(({ name }) => name)], required: 'Veuillez choisir un comité dans la liste.' },
     proposal: { max: 5000, required: 'Veuillez décrire votre proposition.' },
   },
+  member: {
+    name: { max: 120, required: 'Veuillez saisir le nom du membre.' },
+    email,
+    committee: { options: [wholeBde, ...committees.map(({ name }) => name)], required: 'Veuillez choisir un comité.' },
+    status: { options: ['pending', 'accepted'], required: 'Veuillez choisir un statut.' },
+  },
 }
 
 export function validateSubmission(type, payload) {

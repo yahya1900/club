@@ -3,6 +3,7 @@ import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
+import AdminPage from './AdminPage.jsx'
 
 const navigation = [
   { path: '/', label: 'Accueil' },
@@ -116,7 +117,7 @@ export default function App() {
 
   useEffect(() => {
     const path = pathname.toLowerCase().replace(/\/$/, '') || '/'
-    const title = navigation.find((item) => item.path === path)?.label
+    const title = path === '/admin' ? 'Administration' : navigation.find((item) => item.path === path)?.label
     document.title = `${story ? 'Caravane à Errachidia' : title ?? 'Page introuvable'} · BDE FMDR`
     if (previousPage.current !== page) {
       previousPage.current = page
@@ -136,6 +137,7 @@ export default function App() {
           <Route path="/nos-actions" element={<Actions />} />
           <Route path="/partenariats" element={<SubmissionPage key="partnership" type="partnership" />} />
           <Route path="/contact" element={<SubmissionPage key="contact" type="contact" />} />
+          <Route path="/admin" element={<AdminPage />} />
           <Route path="*" element={
             <div className="shell section">
               <PageIntro title="Page introuvable" />

@@ -309,6 +309,33 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
 .form-success { background: #e8f6ed; color: #0b3d1e; }
 .form-success .button { margin-top: .5rem; }
 
+.admin-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: 1.75rem; }
+.admin-heading .page-intro { margin: 0; padding: 0; border: 0; }
+.admin-heading button { background: var(--surface); }
+.admin-layout { display: grid; align-items: start; grid-template-columns: minmax(16rem, .85fr) minmax(0, 2fr); gap: 1.25rem; }
+.admin-layout h2 { font-size: clamp(1.35rem, 2.1vw, 1.8rem); }
+.admin-feedback { margin-bottom: 1rem; }
+.admin-list-header { display: grid; gap: .8rem; padding: 1.2rem; border-bottom: 1px solid var(--line); }
+.admin-member-list { margin: 0; padding: 0; list-style: none; }
+.admin-member {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto minmax(5.25rem, auto);
+  align-items: center;
+  gap: .65rem;
+  padding: .85rem 1.2rem;
+  border-bottom: 1px solid var(--line);
+}
+.admin-member-identity { overflow-wrap: anywhere; }
+.admin-member-identity strong { color: var(--ink); }
+.admin-member-identity p, .admin-member-committee { color: var(--muted); font-size: .875rem; }
+.admin-member button { min-height: 2.75rem; padding: .4rem .65rem; background: var(--surface); font-size: .8125rem; }
+.member-status { width: fit-content; padding: .3rem .55rem; border-radius: 2rem; color: #65390c; background: #fff3df; font-size: .8125rem; font-weight: 700; white-space: nowrap; }
+.member-status[data-accepted='true'] { color: #0b3d1e; background: #e8f6ed; }
+.admin-pagination { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
+.admin-pagination, .admin-list-message { padding: 1rem 1.2rem; color: var(--muted); font-size: .9375rem; }
+.admin-list-message button { min-height: 2.75rem; margin-top: .6rem; background: var(--surface); }
+.admin-layout button:disabled, .admin-heading button:disabled { cursor: default; opacity: .6; }
+
 @media (max-width: 900px) {
   :root { --header-height: 4.25rem; }
   .header-inner { gap: .75rem; }
@@ -347,6 +374,7 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
   .home-grid, .action-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-layout { grid-template-columns: minmax(0, 1fr) minmax(0, .85fr); gap: clamp(1.25rem, 3.3vw, 2rem); }
   .hero-photo .photo { aspect-ratio: .86; }
+  .admin-layout { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 800px) {
@@ -367,6 +395,9 @@ a.text-link:hover, .card-link:hover .text-link { text-decoration: underline; tex
   .hero-links { width: 100%; }
   .hero-links > * { flex: 1 1 auto; }
   .hero-photo .photo { aspect-ratio: 1.12; }
+  .admin-member { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-member-identity { grid-column: 1 / -1; }
+  .admin-member button { grid-column: 1 / -1; justify-self: start; }
 }
 
 @media (prefers-reduced-motion: reduce) {

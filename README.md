@@ -21,9 +21,23 @@ Vite transmet les requêtes `/api` à Node sur le port `3001`. Les pages publiqu
 
 ## Base de données Supabase
 
-1. Exécuter [la migration SQL](supabase/migrations/20261209000000_public_submissions.sql) dans l’éditeur SQL du projet Supabase.
+1. Exécuter [la migration des formulaires](supabase/migrations/20261209000000_public_submissions.sql) puis [la migration des membres](supabase/migrations/20261210000000_admin_members.sql) dans l’éditeur SQL du projet Supabase.
 2. Copier [.env.example](.env.example) vers `.env`. Renseigner `SUPABASE_URL` et `SUPABASE_SECRET_KEY` avec l’URL du projet et une [clé secrète Supabase](https://supabase.com/docs/guides/getting-started/api-keys). La clé est lue par Node côté serveur.
 3. Relancer l’API. Les messages de contact sont enregistrés dans `contact_messages` et les propositions dans `partnership_proposals`. Les deux tables sont consultables dans le Table Editor du projet Supabase.
+
+## Gestion des membres
+
+L’espace `/admin` permet aux administrateurs d’ajouter un membre, de filtrer les dossiers et de valider une adhésion.
+
+1. Dans le tableau de bord Supabase, ouvrez Authentication → Users et sélectionnez le compte Auth de l’administrateur. Le compte doit disposer d’un mot de passe.
+2. Copiez son identifiant utilisateur dans `BDE_ADMIN_USER_IDS` côté serveur. Pour autoriser plusieurs comptes, séparez leurs identifiants par des virgules.
+3. Relancez l’API et connectez-vous à `/admin` avec l’adresse e-mail et le mot de passe du compte Auth.
+
+Le serveur vérifie la session et l’identifiant administrateur à chaque appel de gestion des membres. La liste est enregistrée dans la table privée `bde_members`.
+
+## Déploiement sur Vercel
+
+Importez ce dépôt et sélectionnez le préréglage Vite. Le fichier `vercel.json` sert la partie publique et l’espace admin depuis `dist`, et achemine `/api` vers la fonction Express. Ajoutez `SUPABASE_URL`, `SUPABASE_SECRET_KEY` et `BDE_ADMIN_USER_IDS` dans les variables d’environnement du projet Vercel, puis déployez. Enregistrez la clé Supabase en tant que variable sensible, côté serveur.
 
 ## Version de production
 
