@@ -16,8 +16,8 @@ export default function HomeTeam() {
   const activeIndex = ((turn % count) + count) % count
   const active = entries[activeIndex]
   const angle = 360 / count
-  // Leave room between adjacent faces as the circumference grows with the roster.
-  const radius = count === 1 ? 0 : Math.max(0.68, 0.69 / Math.tan(Math.PI / count))
+  // Taller cards need more space between faces on the vertical orbit.
+  const radius = count === 1 ? 0 : Math.max(1.05, 0.9 / Math.tan(Math.PI / count))
 
   function move(direction) {
     setTurn((previous) => previous + direction)
@@ -30,9 +30,11 @@ export default function HomeTeam() {
   }
 
   function handleKey(event) {
-    if (count < 2 || (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight')) return
+    const previous = event.key === 'ArrowLeft' || event.key === 'ArrowUp'
+    const next = event.key === 'ArrowRight' || event.key === 'ArrowDown'
+    if (count < 2 || (!previous && !next)) return
     event.preventDefault()
-    move(event.key === 'ArrowRight' ? 1 : -1)
+    move(next ? 1 : -1)
   }
 
   function startDrag(event) {
@@ -48,8 +50,10 @@ export default function HomeTeam() {
     pointer.current = null
     const dx = event.clientX - start.x
     const dy = event.clientY - start.y
-    if (Math.abs(dx) >= 35 && Math.abs(dx) > Math.abs(dy)) {
-      move(dx < 0 ? 1 : -1)
+    const horizontal = Math.abs(dx) >= Math.abs(dy)
+    const distance = horizontal ? dx : dy
+    if (Math.abs(distance) >= 35 && (horizontal || event.pointerType === 'mouse')) {
+      move(distance < 0 ? 1 : -1)
     } else if (start.profile !== undefined && Math.hypot(dx, dy) < 8) {
       selectProfile(Number(start.profile))
     }
@@ -63,7 +67,7 @@ export default function HomeTeam() {
           <p>{hasRoster
             ? 'Les membres du bureau et des comités qui font vivre les projets de la faculté.'
             : 'Découvre le bureau et les quatre comités du BDE. Les portraits des membres seront ajoutés à la galerie.'}</p>
-          {count > 1 && <p className="team-hint" id="team-instructions">Fais glisser les cartes pour parcourir les profils.</p>}
+          {count > 1 && <p className="team-hint" id="team-instructions">Balaye vers la gauche ou la droite, ou utilise les flèches du clavier.</p>}
         </div>
         <div className="team-carousel" role="group" aria-roledescription="carrousel" aria-label="Profils de l’équipe">
           <div
@@ -71,20 +75,21 @@ export default function HomeTeam() {
             data-rotatable={count > 1}
             tabIndex={count > 1 ? 0 : undefined}
             role="group"
-            aria-label="Anneau de profils"
+            aria-label="Galerie de profils"
             aria-describedby={count > 1 ? 'team-instructions' : undefined}
-            aria-keyshortcuts={count > 1 ? 'ArrowLeft ArrowRight' : undefined}
+            aria-keyshortcuts={count > 1 ? 'ArrowLeft ArrowRight ArrowUp ArrowDown' : undefined}
             style={{ '--radius-factor': radius }}
             onKeyDown={handleKey}
             onPointerDown={startDrag}
             onPointerUp={finishDrag}
             onLostPointerCapture={() => { pointer.current = null }}
           >
-            <ul className="team-orbit" role="list" style={{ '--rotation': `${-turn * angle}deg` }}>
+            <ul className="team-orbit" role="list" style={{ '--rotation': `${turn * angle}deg` }}>
               {entries.map(({ id, name, role, photo, emblem }, index) => {
                 const isActive = index === activeIndex
                 const relativeAngle = ((index - activeIndex) * angle + 540) % 360 - 180
-                const tilt = Math.sign(relativeAngle) * -Math.min(48, Math.abs(relativeAngle) / 2)
+                const tilt = Math.sign(relativeAngle) * Math.min(105, Math.abs(relativeAngle) * 0.74)
+                const offset = 0.25 * Math.sin(relativeAngle * Math.PI / 180)
                 return (
                   <li
                     className="card team-card"
@@ -92,7 +97,11 @@ export default function HomeTeam() {
                     aria-hidden={!isActive}
                     data-current={isActive}
                     data-profile={index}
-                    style={{ '--face-angle': `${index * angle}deg`, '--face-tilt': `${tilt}deg` }}
+                    style={{
+                      '--face-angle': `${-index * angle}deg`,
+                      '--face-tilt': `${tilt}deg`,
+                      '--face-offset': offset,
+                    }}
                   >
                     <div className="team-portrait">
                       {photo ? <img className="team-photo" src={photo} alt="" loading="lazy" decoding="async" draggable="false" /> : (

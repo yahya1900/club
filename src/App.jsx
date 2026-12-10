@@ -14,8 +14,24 @@ const navigation = [
 
 function NavigationLinks({ onNavigate }) {
   return navigation.map(({ path, label }) => (
-    <NavLink key={path} to={path} end onClick={onNavigate}>{label}</NavLink>
+    <NavLink key={path} to={path} end className={path === '/contact' ? 'nav-contact' : undefined} onClick={onNavigate}>
+      {label}
+    </NavLink>
   ))
+}
+
+function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick }) {
+  return (
+    <Link to="/" className="brand" onClick={onClick}>
+      <span className="brand-mark">
+        <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
+      </span>
+      <span className="brand-label">
+        <strong>BDE FMDR</strong>
+        <span>{description}</span>
+      </span>
+    </Link>
+  )
 }
 
 function Header() {
@@ -27,20 +43,20 @@ function Header() {
   }
 
   return (
-    <header className="site-header" onKeyDown={(event) => {
-      if (menuOpen && event.key === 'Escape') {
-        closeMenu()
-        menuButton.current.focus()
-      }
-    }}>
+    <header
+      className="site-header"
+      onBlur={(event) => {
+        if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) closeMenu()
+      }}
+      onKeyDown={(event) => {
+        if (menuOpen && event.key === 'Escape') {
+          closeMenu()
+          menuButton.current.focus()
+        }
+      }}
+    >
       <div className="shell header-inner">
-        <Link to="/" className="brand" onClick={closeMenu}>
-          <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
-          <span className="brand-label">
-            <strong>BDE FMDR</strong>
-            <span>Faculté de médecine dentaire de Rabat</span>
-          </span>
-        </Link>
+        <Brand onClick={closeMenu} />
         <button
           ref={menuButton}
           type="button"
@@ -48,12 +64,17 @@ function Header() {
           aria-controls="primary-navigation"
           aria-expanded={menuOpen}
           aria-label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'}
-          onClick={() => setMenuOpen(!menuOpen)}
+          onClick={() => setMenuOpen((open) => !open)}
         >
           <span className="menu-icon" aria-hidden="true" />
         </button>
         <nav id="primary-navigation" className="primary-nav" aria-label="Navigation principale" data-open={menuOpen}>
-          <NavigationLinks onNavigate={closeMenu} />
+          <NavigationLinks onNavigate={(event) => {
+            if (menuOpen && event.currentTarget.getAttribute('aria-current') === 'page') {
+              menuButton.current.focus()
+            }
+            closeMenu()
+          }} />
         </nav>
       </div>
     </header>
@@ -64,10 +85,7 @@ function Footer() {
   return (
     <footer className="site-footer">
       <div className="shell footer-inner">
-        <div>
-          <strong>BDE FMDR</strong>
-          <p>Bureau des étudiants de la Faculté de médecine dentaire de Rabat</p>
-        </div>
+        <Brand description="Bureau des étudiants de la Faculté de médecine dentaire de Rabat" />
         <nav className="footer-nav" aria-label="Liens de pied de page"><NavigationLinks /></nav>
       </div>
     </footer>
