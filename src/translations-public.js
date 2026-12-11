@@ -56,7 +56,6 @@ export const publicMessages = [
   ['Écrire au bureau', 'Contact the union', 'راسل المكتب'],
   ['Proposer un partenariat', 'Propose a partnership', 'اقترح شراكة'],
   ['Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.', 'Learn what each committee does, what it organises and how students can take part.', 'تعرّف على دور كل لجنة والأنشطة التي تنظّمها والمشاريع التي يمكن للطلبة المشاركة فيها.'],
-  ['Choisir un comité', 'Choosing a committee', 'اختيار لجنة'],
   ['Partez des activités qui vous intéressent. Les fiches présentent le rôle des comités et renvoient vers leurs actions pour vous aider à trouver votre place.', 'Start with the activities that interest you. Each profile explains the committee’s role and links to its projects so you can find a good fit.', 'ابدأ بالأنشطة التي تهمك. توضّح كل بطاقة دور اللجنة وتحيل إلى أنشطتها لتساعدك على اختيار ما يناسبك.'],
   ['Retour à l’archive des actions', 'Back to the project archive', 'العودة إلى أرشيف الأنشطة'],
   ['Repères de l’action', 'Project details', 'معلومات عن النشاط'],

@@ -131,21 +131,21 @@ function Footer() {
           <h2 id="footer-explore">{t('Explorer le site')}</h2>
           <ul>
             {[home, about, committees, actions].map(({ path, label }) => (
-              <li key={path}><GlassLink as={NavLink} variant="on-dark" to={path} end>{t(label)}</GlassLink></li>
+              <li key={path}><NavLink to={path} end>{t(label)}</NavLink></li>
             ))}
           </ul>
         </nav>
-        <nav className="footer-nav footer-contact" aria-labelledby="footer-contact">
+        <nav className="footer-nav" aria-labelledby="footer-contact">
           <h2 id="footer-contact">{t('Nous contacter')}</h2>
           <ul>
-            <li><GlassLink variant="light" to={contact.path}>{t('Écrire au bureau')} <Arrow /></GlassLink></li>
-            <li><GlassLink variant="on-dark" to={partnerships.path}>{t('Proposer un partenariat')} <Arrow /></GlassLink></li>
+            <li><NavLink to={contact.path} end>{t('Écrire au bureau')}</NavLink></li>
+            <li><NavLink to={partnerships.path} end>{t('Proposer un partenariat')}</NavLink></li>
           </ul>
         </nav>
       </div>
       <div className="shell footer-bottom">
         <span>{t('Rabat, Maroc')}</span>
-        <GlassLink variant="on-dark" href="#contenu">{t('Haut de page')} <Arrow direction="up" /></GlassLink>
+        <a href="#contenu">{t('Haut de page')}</a>
       </div>
     </footer>
   )

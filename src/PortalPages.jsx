@@ -156,13 +156,15 @@ export function About() {
   return (
     <>
       <section className="about-banner" data-hero aria-labelledby="about-title">
-        <div className="about-banner-image" data-hero-photo><Photo image={welcomePhoto} eager /></div>
         <div className="shell about-banner-layout">
           <div className="about-hero-copy">
             <p className="hero-faculty" data-hero-copy>{t('Faculté de médecine dentaire de Rabat')}</p>
             <h1 id="about-title" data-hero-copy>{t('À propos du BDE')}</h1>
           </div>
-          <p className="about-caption">{t(welcomePhoto.title)} <span>· {welcomePhoto.committee}</span></p>
+          <figure className="about-banner-photo" data-hero-photo>
+            <Photo image={welcomePhoto} eager />
+            <figcaption className="about-caption">{t(welcomePhoto.title)} · {welcomePhoto.committee}</figcaption>
+          </figure>
         </div>
       </section>
       <section className="shell section about-story" aria-labelledby="about-intro" data-reveal>
@@ -215,16 +217,8 @@ export function About() {
 export function Committees() {
   const { t } = useLocale()
   return (
-    <section className="shell section committees-page">
+    <section className="shell section">
       <PageIntro title={t('Nos comités')} featured>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</PageIntro>
-      <div className="committee-index">
-        <strong>{t('Choisir un comité')}</strong>
-        <nav aria-label={t('Choisir un comité')}>
-          {committees.map(({ name }) => (
-            <GlassLink key={name} href={`#comite-${name}`}><Arrow direction="down" /> {name}</GlassLink>
-          ))}
-        </nav>
-      </div>
       <div className="committee-directory">
         {committees.map((committee) => {
           const id = `comite-${committee.name}`
