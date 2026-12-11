@@ -227,7 +227,6 @@
 .member-publication { display: grid; gap: .4rem; padding-block-start: .75rem; border-block-start: 1px solid var(--line); }
 .member-publication h3 { font-size: 1.08rem; }
 .member-publication-controls { display: flex; flex-wrap: wrap; align-items: center; gap: .55rem .85rem; font-size: .9rem; }
-.admin-login-photo { filter: grayscale(1); }
 
 @media (min-width: 861px) and (max-width: 1120px) {
   .admin-app { --admin-sidebar-width: 12.2rem; }
