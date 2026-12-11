@@ -3,22 +3,6 @@ export const studentLifePhoto = {
   alt: 'Des étudiants de la faculté réunis lors d’une sortie en plein air',
 }
 
-// Each profile has an id, name, role, and optional photo path from public/.
-export const teamMembers = []
-
-// Public gallery fixtures. Real profiles replace these automatically once supplied above.
-const demoTeamMembers = [1, 2, 3, 4, 5].map((id) => ({
-  id: `demo-${id}`,
-  name: `Test ${String(id).padStart(2, '0')}`,
-  role: 'Profil fictif',
-  photo: `/images/equipe-test-${id}.webp`,
-}))
-
-export const teamGallery = {
-  members: teamMembers.length ? teamMembers : demoTeamMembers,
-  isDemo: teamMembers.length === 0,
-}
-
 export const actions = [
   {
     id: 'errachidia',

@@ -4,6 +4,7 @@ import { createClient } from '@supabase/supabase-js'
 import { validateSubmission } from '../shared/form-rules.js'
 import { createAdminRouter } from './admin.js'
 import { logServiceError, responseHeaders, verifyBrowserOrigin } from './security.js'
+import { createTeamRouter } from './team.js'
 
 const { SUPABASE_URL, SUPABASE_SECRET_KEY, BDE_ADMIN_USER_IDS } = process.env
 
@@ -58,7 +59,7 @@ function saveSubmission(type, table, supabase) {
   }
 }
 
-export function createApp({ supabase, createAuthClient, authorizedIds } = {}) {
+export function createApp({ supabase, createAuthClient, authorizedIds, publicTeamMemberIds } = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use((req, res, next) => {
@@ -70,6 +71,7 @@ export function createApp({ supabase, createAuthClient, authorizedIds } = {}) {
     next()
   }, verifyBrowserOrigin)
   app.use('/api/admin', createAdminRouter({ supabase, createAuthClient, authorizedIds }))
+  app.use('/api/team', createTeamRouter(supabase, publicTeamMemberIds))
 
   const parseSubmission = express.json({ limit: '32kb', inflate: false })
   app.post('/api/contact', requireJson, parseSubmission, saveSubmission('contact', 'contact_messages', supabase))

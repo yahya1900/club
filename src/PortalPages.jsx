@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { BookOpen, CalendarDays, HandHeart, Landmark, UsersRound } from 'lucide-react'
 import { committees } from '../shared/committees.js'
-import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamGallery } from './content.js'
+import { actions, errachidiaStory, featuredAction, studentLifePhoto } from './content.js'
 import HomeTeam from './HomeTeam.jsx'
 import { Arrow, GlassButton, GlassIcon, GlassLink } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
@@ -77,7 +77,7 @@ export function Home() {
             </div>
             <div className="hero-links" data-hero-copy>
               <GlassLink to="/nos-comites" variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink>
-              <GlassLink href="#equipe">{t(teamGallery.isDemo ? 'Voir la galerie' : 'Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
+              <GlassLink href="#equipe">{t('Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
             </div>
           </div>
           <HeroBands />
@@ -134,7 +134,7 @@ export function Home() {
           </div>
         </div>
       </section>
-      <HomeTeam {...teamGallery} />
+      <HomeTeam />
       <section className="shell section home-engagement" aria-labelledby="engagement-heading" data-reveal>
         <div>
           <h2 id="engagement-heading">{t('Participer à la vie du BDE')}</h2>
@@ -170,7 +170,7 @@ export function About() {
           <h2 id="about-intro">{t('Bureau des étudiants')}</h2>
           <p>{t('Le Bureau des étudiants rassemble les étudiants de la Faculté de médecine dentaire de Rabat autour de projets qui complètent leur vie à la faculté.')}</p>
           <GlassLink variant="primary" to="/nos-comites">{t('Découvrir les comités')} <Arrow /></GlassLink>
-          <GlassLink to="/#equipe">{t(teamGallery.isDemo ? 'Voir la galerie' : 'Rencontrer l’équipe')} <Arrow /></GlassLink>
+          <GlassLink to="/#equipe">{t('Rencontrer l’équipe')} <Arrow /></GlassLink>
         </div>
         <div className="about-crops" data-reveal-item>
           {[studentLifePhoto, actions.find(({ id }) => id === 'forum'), actions.find(({ id }) => id === 'cultures')].map((entry) => (

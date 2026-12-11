@@ -13,6 +13,11 @@ const staff = { id: randomUUID(), email: 'bureau@example.test', app_metadata: { 
 const visitor = { id: randomUUID(), email: 'visiteur@example.test', app_metadata: {}, user_metadata: { bde_portal_admin: true } }
 const memberId = randomUUID()
 const member = { id: memberId, name: 'Élise d’Aït', email: 'membre@example.test', status: 'pending', committee: 'DentAid' }
+const teamMember = {
+  id: randomUUID(), name: 'Aïcha', committee: 'DentAid', bde_role: null, status: 'accepted',
+  photo_type: 'image/jpeg', photo_data: '\\xffd8ff', email: 'private@example.test',
+}
+const privateMember = { ...teamMember, id: randomUUID() }
 const contact = { name: '  Élodie O’Connor  ', email: 'contact@example.test', subject: ' Une question ', message: ' Bonjour à l’équipe ! ' }
 const partnership = {
   name: 'Yasmine Aït', email: 'asso@example.test', organization: 'L’Association Santé', committee: 'DentAid', proposal: 'Une action commune.',
@@ -54,6 +59,13 @@ async function upstream(input, options) {
   }
   if (url.pathname === '/auth/v1/logout') return new Response(null, { status: 204 })
   if (url.pathname === '/rest/v1/bde_members' && request.method === 'GET') {
+    if (url.searchParams.get('status') === 'eq.accepted' && url.searchParams.has('select')) {
+      const ids = url.searchParams.get('id')
+      const members = [member, teamMember, privateMember].filter(({ id, status }) =>
+        status === 'accepted' && (ids === `eq.${id}` || ids?.slice(4, -1).split(',').includes(id)))
+      const columns = url.searchParams.get('select').split(',')
+      return json(members.map((entry) => Object.fromEntries(columns.map((column) => [column, entry[column]]))))
+    }
     return json(url.searchParams.has('id') ? member : [member], 200, { 'content-range': '0-0/1' })
   }
   if (url.pathname === '/rest/v1/rpc/search_bde_members') {
@@ -85,7 +97,10 @@ let server
 let origin
 
 before(async () => {
-  const app = createApp({ supabase: client(), createAuthClient: client, authorizedIds: admin.id })
+  const app = createApp({
+    supabase: client(), createAuthClient: client, authorizedIds: admin.id,
+    publicTeamMemberIds: [teamMember.id, member.id],
+  })
   server = app.listen(0, '127.0.0.1')
   await once(server, 'listening')
   origin = `http://127.0.0.1:${server.address().port}`
@@ -120,6 +135,31 @@ test('public forms accept validated French content and persist the intended fiel
     body: { name: 'Élodie O’Connor', email: contact.email, subject: 'Une question', message: 'Bonjour à l’équipe !' },
   })
   assert.deepEqual(saved.at(-1), { table: 'partnership_proposals', body: partnership })
+})
+
+test('public team lists only selected accepted members and their public fields', async () => {
+  const response = await request('/api/team')
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(await response.json(), { members: [{
+    id: teamMember.id, name: teamMember.name, role: teamMember.committee, photo: `/api/team/${teamMember.id}/photo`,
+  }] })
+  const query = new URLSearchParams(calls.at(-1).search)
+  assert.equal(query.get('id'), `in.(${teamMember.id},${member.id})`)
+  assert.equal(query.get('select'), 'id,name,committee,bde_role,photo_type')
+})
+
+test('public team photos are available only for selected accepted members', async () => {
+  const response = await request(`/api/team/${teamMember.id}/photo`)
+  assert.equal(response.status, 200)
+  assert.equal(response.headers.get('content-type'), 'image/jpeg')
+  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
+  assert.equal(response.headers.get('cache-control'), 'no-store')
+  assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from('ffd8ff', 'hex'))
+  assert.equal((await request(`/api/team/${member.id}/photo`)).status, 404)
+  const upstreamRequests = calls.length
+  assert.equal((await request(`/api/team/${privateMember.id}/photo`)).status, 404)
+  assert.equal(calls.length, upstreamRequests)
 })
 
 test('identical retries are successful and stored once, including concurrent requests', async () => {

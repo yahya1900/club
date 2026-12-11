@@ -1,5 +1,6 @@
 import { json, Router } from 'express'
 import { adminPassword, memberPhoto, rules, validateSubmission } from '../shared/form-rules.js'
+import { sendMemberPhoto } from './member-photo.js'
 import { isLoopback, logServiceError } from './security.js'
 
 const sessionCookie = 'bde_admin'
@@ -289,10 +290,7 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     const { data, error } = await supabase.from('bde_members').select('photo_type,photo_data')
       .eq('id', id).maybeSingle().abortSignal(AbortSignal.timeout(12_000))
     if (error) return apiUnavailable(res, 'load member photo', error)
-    if (!memberPhoto.types.includes(data?.photo_type) || !data?.photo_data?.startsWith('\\x')) return res.status(404).end()
-
-    res.set('X-Content-Type-Options', 'nosniff')
-    return res.type(data.photo_type).send(Buffer.from(data.photo_data.slice(2), 'hex'))
+    return sendMemberPhoto(res, data)
   })
 
   router.get('/members/:id', async (req, res) => {

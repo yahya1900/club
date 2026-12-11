@@ -5,10 +5,6 @@ const [dentAid, dentamine, dentelligence, dentaBridge] = committees
 const [errachidia, outreach, integration, oudayas, forum, cultures] = actions
 
 export const publicMessages = [
-  ['Voir la galerie', 'View the gallery', 'شاهد المعرض'],
-  ['Aperçu de l’équipe', 'Team gallery preview', 'معاينة معرض الفريق'],
-  ['Galerie de démonstration avec des profils fictifs.', 'Demo gallery with fictional profiles.', 'معرض تجريبي يضم ملفات تعريف خيالية.'],
-  ['Profil fictif', 'Fictional profile', 'ملف تعريفي خيالي'],
   ['Cette requête doit provenir du portail.', 'This request must come from the portal.', 'يجب أن يصدر هذا الطلب من البوابة.'],
   ['Le format du formulaire reçu n’est pas pris en charge.', 'The submitted form format is unsupported.', 'تنسيق النموذج المُرسَل غير مدعوم.'],
   ['Langue du site', 'Website language', 'لغة الموقع'],
@@ -78,6 +74,9 @@ export const publicMessages = [
   ['Coordination', 'Coordination', 'التنسيق'],
   ['L’équipe du BDE', 'The Student Union team', 'فريق مكتب الطلبة'],
   ['Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.', 'Meet the board and committee members who organise student projects at the faculty.', 'تعرّف على أعضاء المكتب واللجان الذين ينظّمون المشاريع الطلابية في الكلية.'],
+  ['Chargement de l’équipe…', 'Loading the team…', 'جارٍ تحميل الفريق…'],
+  ['L’équipe est temporairement indisponible.', 'The team is temporarily unavailable.', 'يتعذّر عرض الفريق مؤقتًا.'],
+  ['Aucun profil publié pour le moment.', 'No profiles have been published yet.', 'لا توجد ملفات منشورة حاليًا.'],
   ['carrousel', 'carousel', 'عرض دوّار'],
   ['Galerie de profils', 'Profile gallery', 'معرض الملفات الشخصية'],
   ['Faites glisser les profils ou utilisez les flèches du clavier.', 'Swipe through the profiles or use the arrow keys.', 'اسحب الملفات الشخصية أو استخدم مفاتيح الأسهم.'],

@@ -60,4 +60,4 @@ Les photos et les emblèmes de `public/images` proviennent des fiches de présen
 
 ## Équipe publique
 
-Ajoutez les personnes à la liste `teamMembers` dans [src/content.js](src/content.js). Chaque entrée contient un `id` unique, un `name` et un `role`. Le champ `photo` est facultatif et peut pointer vers une image dans `public/images`, par exemple `/images/equipe/portrait.jpg`. La galerie affiche des profils fictifs identifiés comme exemples tant que cette liste est vide.
+La galerie lit les fiches acceptées dans Supabase à partir des identifiants sélectionnés dans [server/team.js](server/team.js). Elle affiche le nom, le rôle ou le comité, et la photo si elle est disponible. Les modifications de ces champs dans l’annuaire apparaissent au prochain chargement de la page.
