@@ -13,13 +13,6 @@ const staff = { id: randomUUID(), email: 'bureau@example.test', app_metadata: { 
 const visitor = { id: randomUUID(), email: 'visiteur@example.test', app_metadata: {}, user_metadata: { bde_portal_admin: true } }
 const memberId = randomUUID()
 const member = { id: memberId, name: 'Élise d’Aït', email: 'membre@example.test', status: 'pending', committee: 'DentAid' }
-const teamMember = {
-  id: randomUUID(), name: 'Aïcha', committee: 'DentAid', bde_role: 'Coordination', description: 'Caravanes dentaires.',
-  photo_type: 'image/jpeg', photo_data: '\\xffd8ff', email: 'private@example.test', phone: '+212000000000',
-  status: 'accepted', is_public: true, updated_at: '2026-12-11T09:00:00Z',
-}
-const privateMember = { ...teamMember, id: randomUUID(), is_public: false }
-const pendingMember = { ...teamMember, id: randomUUID(), status: 'pending' }
 const contact = { name: '  Élodie O’Connor  ', email: 'contact@example.test', subject: ' Une question ', message: ' Bonjour à l’équipe ! ' }
 const partnership = {
   name: 'Yasmine Aït', email: 'asso@example.test', organization: 'L’Association Santé', committee: 'DentAid', proposal: 'Une action commune.',
@@ -60,22 +53,7 @@ async function upstream(input, options) {
     return json({ user, access_token: tokenFor(user), refresh_token: 'test-refresh', expires_in: 7200 })
   }
   if (url.pathname === '/auth/v1/logout') return new Response(null, { status: 204 })
-  if (url.pathname === '/rest/v1/bde_members' && request.method === 'PATCH' && 'is_public' in body) {
-    const record = [teamMember, privateMember, pendingMember].find((entry) => url.searchParams.get('id') === `eq.${entry.id}`)
-    if (!record || url.searchParams.get('updated_at') !== `eq.${record.updated_at}` ||
-      (url.searchParams.has('status') && url.searchParams.get('status') !== `eq.${record.status}`)) return json([])
-    record.is_public = body.is_public
-    record.updated_at = new Date(Date.parse(record.updated_at) + 1000).toISOString()
-    return json([{ is_public: record.is_public, updated_at: record.updated_at }])
-  }
   if (url.pathname === '/rest/v1/bde_members' && request.method === 'GET') {
-    if (url.searchParams.has('is_public')) {
-      const filters = ['id', 'is_public', 'status']
-      const members = [teamMember, privateMember, pendingMember].filter((entry) =>
-        filters.every((field) => !url.searchParams.has(field) || url.searchParams.get(field) === `eq.${entry[field]}`))
-      const rows = members.map((entry) => Object.fromEntries(url.searchParams.get('select').split(',').map((key) => [key, entry[key]])))
-      return json(rows)
-    }
     return json(url.searchParams.has('id') ? member : [member], 200, { 'content-range': '0-0/1' })
   }
   if (url.pathname === '/rest/v1/rpc/search_bde_members') {
@@ -142,56 +120,6 @@ test('public forms accept validated French content and persist the intended fiel
     body: { name: 'Élodie O’Connor', email: contact.email, subject: 'Une question', message: 'Bonjour à l’équipe !' },
   })
   assert.deepEqual(saved.at(-1), { table: 'partnership_proposals', body: partnership })
-})
-
-test('public team exposes only the published profile fields of accepted members', async () => {
-  const response = await request('/api/team')
-  assert.equal(response.status, 200)
-  assert.equal(response.headers.get('cache-control'), 'no-store')
-  assert.deepEqual(await response.json(), { members: [{
-    id: teamMember.id, name: teamMember.name, committee: teamMember.committee, role: teamMember.bde_role,
-    description: teamMember.description, photo: `/api/team/${teamMember.id}/photo`,
-  }] })
-  const query = new URLSearchParams(calls.at(-1).search)
-  assert.equal(query.get('status'), 'eq.accepted')
-  assert.equal(query.get('is_public'), 'eq.true')
-  assert.equal(query.get('select'), 'id,name,committee,bde_role,description,photo_type')
-})
-
-test('team photo reads apply publication gates on every request', async () => {
-  const response = await request(`/api/team/${teamMember.id}/photo`)
-  assert.equal(response.status, 200)
-  assert.equal(response.headers.get('content-type'), 'image/jpeg')
-  assert.equal(response.headers.get('x-content-type-options'), 'nosniff')
-  assert.equal(response.headers.get('cache-control'), 'no-store')
-  assert.deepEqual(Buffer.from(await response.arrayBuffer()), Buffer.from('ffd8ff', 'hex'))
-  for (const id of [privateMember.id, pendingMember.id, 'invalid']) {
-    assert.equal((await request(`/api/team/${id}/photo`)).status, 404)
-  }
-  assert.equal((await request(`/api/admin/members/${teamMember.id}/publication`)).status, 401)
-  assert.equal((await request(`/api/admin/members/${teamMember.id}/publication`, {
-    method: 'PUT', body: { is_public: false }, token: tokenFor(admin),
-  })).status, 422)
-})
-
-test('admin publication is versioned, accepted-only, and revokes public photo access', async () => {
-  const change = (record, published, version = record.updated_at) => request(`/api/admin/members/${record.id}/publication`, {
-    method: 'PUT', body: { is_public: published, updated_at: version }, token: tokenFor(admin),
-  })
-  assert.equal((await change(pendingMember, true)).status, 409)
-
-  const oldVersion = teamMember.updated_at
-  try {
-    assert.equal((await change(teamMember, false)).status, 200)
-    assert.equal((await change(teamMember, true, oldVersion)).status, 409)
-    const publicResponse = await request('/api/team')
-    assert.deepEqual(await publicResponse.json(), { members: [] })
-    assert.equal((await request(`/api/team/${teamMember.id}/photo`)).status, 404)
-    assert.equal((await change(teamMember, true)).status, 200)
-    assert.equal((await request(`/api/team/${teamMember.id}/photo`)).status, 200)
-  } finally {
-    Object.assign(teamMember, { is_public: true, updated_at: oldVersion })
-  }
 })
 
 test('identical retries are successful and stored once, including concurrent requests', async () => {

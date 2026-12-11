@@ -27,7 +27,7 @@ Vite transmet les requêtes `/api` à Node sur le port `3001`. Les pages publiqu
 
 ## Gestion des membres
 
-L’espace `/admin` permet aux administrateurs d’ajouter un membre avec une photo et une description facultatives, de filtrer les dossiers et de valider une adhésion. La fiche d’un membre accepté permet aussi de publier ou de retirer son profil du site.
+L’espace `/admin` permet aux administrateurs d’ajouter un membre avec une photo et une description facultatives, de filtrer les dossiers et de valider une adhésion. Les photos sont visibles dans cet espace après connexion.
 
 Le tableau de bord présente les compteurs et les derniers membres. **Ajouter un membre**, **À valider** et **Annuaire** disposent chacun d’une page accessible depuis la navigation. La recherche de l’annuaire porte sur le nom et l’adresse e-mail. Dans l’annuaire, **Modifier** ouvre la fiche, avec les champs facultatifs d’âge, de téléphone, d’année d’études et de rôle au BDE.
 
@@ -60,6 +60,4 @@ Les photos et les emblèmes de `public/images` proviennent des fiches de présen
 
 ## Équipe publique
 
-Appliquez la [migration de publication](supabase/migrations/20261211000000_team_publication.sql) pour ajouter le choix de visibilité à Supabase. Les fiches existantes restent privées à l’application de cette migration.
-
-Dans **Admin → Annuaire**, ouvrez la fiche d’un membre accepté et choisissez **Publier sur le site**. Le portail affiche son nom, son comité et, s’ils sont renseignés, son rôle, sa description et sa photo. Express relit la visibilité dans Supabase pour chaque requête de profil ou de photo. Les coordonnées et l’année d’études restent dans l’annuaire privé.
+Ajoutez les personnes à la liste `teamMembers` dans [src/content.js](src/content.js). Chaque entrée contient un `id` unique, un `name` et un `role`. Le champ `photo` est facultatif et peut pointer vers une image dans `public/images`, par exemple `/images/equipe/portrait.jpg`. La galerie affiche des profils fictifs identifiés comme exemples tant que cette liste est vide.

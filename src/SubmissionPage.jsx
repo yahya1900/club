@@ -2,10 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { CircleCheck, Send } from 'lucide-react'
 import { committees, wholeBde } from '../shared/committees.js'
-import { rules, validateSubmission } from '../shared/form-rules.js'
-import { GlassButton, GlassIcon, GlassSelect } from './Glass.jsx'
-import { PageIntro, Photo } from './PortalPages.jsx'
-import { featuredAction } from './content.js'
+import { validateSubmission } from '../shared/form-rules.js'
+import { Arrow, GlassButton, GlassIcon, GlassLink, GlassSelect } from './Glass.jsx'
+import { PageIntro } from './PortalPages.jsx'
 import { useLocale } from './i18n.jsx'
 
 const forms = {
@@ -20,7 +19,7 @@ const forms = {
   },
   partnership: {
     title: 'Partenariats',
-    intro: 'Soutenez une caravane dentaire, une rencontre scientifique ou une activité étudiante. Le BDE FMDR accueille les propositions des entreprises, associations et institutions.',
+    intro: 'Votre entreprise, association ou institution souhaite soutenir une initiative étudiante ? Présentez brièvement votre projet et le soutien envisagé. Si vous avez déjà un comité en tête, indiquez-le dans le formulaire.',
     endpoint: '/api/partnerships',
     submit: 'Envoyer ma proposition',
     confirmation: 'Proposition envoyée',
@@ -147,7 +146,7 @@ export default function SubmissionPage({ type }) {
   }
 
   function field(name, props) {
-    return <Field name={name} error={errors[name] && t(errors[name])} maxLength={rules[type][name].max} {...props}
+    return <Field name={name} error={errors[name] && t(errors[name])} {...props}
       label={t(props.label)} placeholder={props.placeholder && t(props.placeholder)} />
   }
 
@@ -202,22 +201,30 @@ export default function SubmissionPage({ type }) {
   )
 
   return isPartnership ? (
-    <div className="shell section submission-page">
-      <div className="submission-layout">
-        <div className="submission-intro">
-          <PageIntro title={t('Devenir partenaire')}>{t(form.intro)}</PageIntro>
-          <figure className="editorial-image" data-enter>
-            <Photo image={featuredAction} />
-            <figcaption>{t(featuredAction.title)}</figcaption>
-          </figure>
-          {note}
+    <>
+      <section className="partner-hero" data-hero aria-labelledby="partner-title">
+        <div className="shell partner-poster">
+          <div className="partner-poster-copy">
+            <h1 id="partner-title" data-hero-copy><span>{t('Devenir')}{' '}</span>{t('partenaire')}</h1>
+            <p data-hero-copy>{t(form.intro)}</p>
+            <div data-hero-copy>
+              <GlassLink href="#formulaire-partenariat" variant="on-dark">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
+            </div>
+          </div>
         </div>
-        <div className="submission-workspace" id="formulaire-partenariat" tabIndex={-1}>
-          <h2>{t('Déposer une proposition')}</h2>
+        <div className="partner-poster-photo" data-hero-photo>
+          <img src="/images/partenariat-poignee.webp" width="1500" height="500" alt="" fetchPriority="high" decoding="async" />
+        </div>
+      </section>
+      <section id="formulaire-partenariat" className="shell section partner-workspace" tabIndex={-1}
+        aria-labelledby="partnership-form-title">
+        <div className="partner-form-panel">
+          <h2 id="partnership-form-title">{t(form.title)}</h2>
           {formContent}
         </div>
-      </div>
-    </div>
+        {note}
+      </section>
+    </>
   ) : (
     <section className="contact-page">
       <div className="shell section">
@@ -234,10 +241,6 @@ export default function SubmissionPage({ type }) {
           </div>
         </div>
         {note}
-        <section className="portal-privacy" id="donnees" tabIndex={-1} aria-labelledby="privacy-title">
-          <h2 id="privacy-title">{t('Données du portail')}</h2>
-          <p>{t('Le bureau reçoit les coordonnées et les messages transmis par les formulaires pour traiter les demandes. Les fiches de l’équipe sont mises en ligne par le bureau.')}</p>
-        </section>
       </div>
     </section>
   )

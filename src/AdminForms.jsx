@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ImagePlus } from 'lucide-react'
 import { adminPassword, memberPhoto, rules } from '../shared/form-rules.js'
-import { adminError, adminPaths, adminRequest, useAdminQuery } from './admin-data.js'
+import { adminError, adminPaths, adminRequest } from './admin-data.js'
 import { Arrow, GlassButton, GlassIcon, GlassLink, GlassSelect } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
 
@@ -63,44 +63,6 @@ function readMemberPhoto(file) {
     reader.onerror = () => rejectPhoto('Impossible de lire la photo sélectionnée.')
     reader.readAsDataURL(file)
   })
-}
-
-function MemberPublication({ record, onExpired, onSaved, disabled }) {
-  const { t } = useLocale()
-  const path = `/members/${record.id}/publication`
-  const { data, error, reload } = useAdminQuery(path, onExpired)
-  const [saving, setSaving] = useState(false)
-  const [notice, setNotice] = useState(null)
-
-  async function changeVisibility() {
-    setSaving(true)
-    setNotice(null)
-    try {
-      const saved = await adminRequest(path, { method: 'PUT', body: { is_public: !data.is_public, updated_at: record.updated_at } })
-      onSaved(saved.updated_at)
-      reload()
-    } catch (failure) {
-      if (failure.status === 401) return onExpired()
-      setNotice(adminError(failure))
-    } finally {
-      setSaving(false)
-    }
-  }
-
-  return (
-    <div className="member-publication">
-      <h3>{t('Équipe publique')}</h3>
-      <p className="field-hint">{t('Le site affiche le nom, le comité, le rôle, la description et la photo des profils publiés.')}</p>
-      {error || notice ? <p className="field-error" role="alert">{t(error ?? notice)}</p> : null}
-      {data && <div className="member-publication-controls">
-        <span role="status">{t(data.is_public ? 'Profil publié' : 'Profil privé')}</span>
-        <GlassButton onClick={changeVisibility} disabled={disabled || saving}>
-          {t(data.is_public ? 'Retirer du site' : 'Publier sur le site')}
-        </GlassButton>
-      </div>}
-      {!data && !error && <p className="field-hint" role="status">{t('Chargement de la publication…')}</p>}
-    </div>
-  )
 }
 
 export function MemberForm({ member, onExpired }) {
@@ -238,8 +200,6 @@ export function MemberForm({ member, onExpired }) {
             <textarea name="description" defaultValue={record?.description ?? ''} rows={4} maxLength={rules.member.description.max}
               aria-invalid={Boolean(fieldError('description'))} aria-describedby={fieldError('description')} />
           </label>
-          {record?.status === 'accepted' && <MemberPublication record={record} onExpired={onExpired} disabled={busy}
-            onSaved={(updated_at) => setRecord((current) => ({ ...current, updated_at }))} />}
         </section>
       </div>
       <div className="admin-form-actions">

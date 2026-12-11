@@ -5,13 +5,10 @@ const [dentAid, dentamine, dentelligence, dentaBridge] = committees
 const [errachidia, outreach, integration, oudayas, forum, cultures] = actions
 
 export const publicMessages = [
-  ['Chargement de l’équipe…', 'Loading the team…', 'جارٍ تحميل بيانات الفريق…'],
-  ['L’équipe est temporairement indisponible.', 'The team is temporarily unavailable.', 'بيانات الفريق غير متاحة مؤقتًا.'],
-  ['Aucun profil n’a encore été publié.', 'No profiles have been published yet.', 'لم تُنشر أي ملفات تعريف بعد.'],
-  ['Aucune action publiée pour ce comité.', 'No projects have been published for this committee.', 'لم تُنشر أي أنشطة لهذه اللجنة.'],
-  ['Facebook de la faculté', 'Faculty Facebook page', 'صفحة الكلية على فيسبوك'],
-  ['Données du portail', 'Portal data', 'بيانات البوابة'],
-  ['Le bureau reçoit les coordonnées et les messages transmis par les formulaires pour traiter les demandes. Les fiches de l’équipe sont mises en ligne par le bureau.', 'The Student Union uses contact details and messages submitted through the forms to handle requests. The union publishes team profiles.', 'يتلقى مكتب الطلبة معلومات الاتصال والرسائل المرسلة عبر النماذج لمعالجة الطلبات. ويتولى المكتب نشر الملفات التعريفية لأعضاء الفريق.'],
+  ['Voir la galerie', 'View the gallery', 'شاهد المعرض'],
+  ['Aperçu de l’équipe', 'Team gallery preview', 'معاينة معرض الفريق'],
+  ['Galerie de démonstration avec des profils fictifs.', 'Demo gallery with fictional profiles.', 'معرض تجريبي يضم ملفات تعريف خيالية.'],
+  ['Profil fictif', 'Fictional profile', 'ملف تعريفي خيالي'],
   ['Cette requête doit provenir du portail.', 'This request must come from the portal.', 'يجب أن يصدر هذا الطلب من البوابة.'],
   ['Le format du formulaire reçu n’est pas pris en charge.', 'The submitted form format is unsupported.', 'تنسيق النموذج المُرسَل غير مدعوم.'],
   ['Langue du site', 'Website language', 'لغة الموقع'],
@@ -27,9 +24,6 @@ export const publicMessages = [
   ['Nos comités', 'Our committees', 'لجاننا'],
   ['Nos actions', 'Our projects', 'أنشطتنا'],
   ['Partenariats', 'Partnerships', 'الشراكات'],
-  ['Devenir partenaire', 'Become a partner', 'كن شريكًا'],
-  ['Déposer une proposition', 'Submit a proposal', 'قدّم مقترحًا'],
-  ['Soutenez une caravane dentaire, une rencontre scientifique ou une activité étudiante. Le BDE FMDR accueille les propositions des entreprises, associations et institutions.', 'Support dental outreach, a scientific meeting or a student activity. BDE FMDR welcomes proposals from businesses, associations and institutions.', 'ادعم قافلة لطب الأسنان أو لقاءً علميًا أو نشاطًا طلابيًا. يرحب مكتب الطلبة بمقترحات الشركات والجمعيات والمؤسسات.'],
   ['Devenir', 'Become a', 'كن'],
   ['partenaire', 'partner', 'شريكًا'],
   ['Contact', 'Contact', 'اتصل بنا'],

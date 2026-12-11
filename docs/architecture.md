@@ -34,7 +34,7 @@ Operateur -- LireFormulaires
 @enduml
 ```
 
-Le site public expose `/`, `/a-propos`, `/nos-comites`, `/nos-actions` (dont le filtre `comite` et le récit `action=errachidia`), `/partenariats`, `/contact` et la page 404. Express sert les profils acceptés et publiés via `GET /api/team` et leurs photos via `GET /api/team/:id/photo`. L’espace admin expose `/admin`, `/admin/membres`, `/admin/membres/ajouter`, `/admin/membres/a-valider`, `/admin/membres/:id/modifier` et `/admin/comptes`. L’accès au Table Editor dépend des droits du projet Supabase. La permission admin du portail porte sur les membres et les comptes du portail.
+Le site public expose `/`, `/a-propos`, `/nos-comites`, `/nos-actions` (dont le filtre `comite` et le récit `action=errachidia`), `/partenariats`, `/contact` et la page 404. L’équipe publique utilise les profils déclarés dans `src/content.js` et affiche une galerie fictive identifiée comme démonstration si la liste réelle est vide. L’espace admin expose `/admin`, `/admin/membres`, `/admin/membres/ajouter`, `/admin/membres/a-valider`, `/admin/membres/:id/modifier` et `/admin/comptes`. L’accès au Table Editor dépend des droits du projet Supabase. La permission admin du portail porte sur les membres et les comptes du portail.
 
 Sources : [Routes publiques](../src/App.jsx), [pages publiques](../src/PortalPages.jsx), [formulaires](../src/SubmissionPage.jsx), [routes admin](../src/AdminPage.jsx), [serveur admin](../server/admin.js), [consultation des dépôts](../README.md#base-de-données-supabase).
 
@@ -180,7 +180,6 @@ class "public.bde_members" as Membre {
   created_at, updated_at : timestamptz
   name, email [unique], committee, status : text
   accepted_at : timestamptz?
-  is_public : boolean
   description, phone, study_year, bde_role : text?
   age : smallint?
   photo_type : text?

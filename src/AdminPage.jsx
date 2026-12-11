@@ -65,7 +65,12 @@ function Dashboard({ onExpired }) {
 
   return (
     <div className="admin-page-stack">
-      <AdminHeading title="Tableau de bord" action={<AddMemberLink />}>
+      <AdminHeading title="Tableau de bord" action={
+        <div className="admin-dashboard-actions">
+          <GlassLink to={adminPaths.pending}>{t('Valider les adhésions')} <Arrow /></GlassLink>
+          <AddMemberLink />
+        </div>
+      }>
         Suivez les adhésions et gérez les membres du BDE.
       </AdminHeading>
       <div className="admin-metrics" role="group" aria-label={t('Résumé des adhésions')}>
