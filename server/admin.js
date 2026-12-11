@@ -1,6 +1,7 @@
 import { json, Router } from 'express'
 import { adminPassword, memberPhoto, rules, validateSubmission } from '../shared/form-rules.js'
-import { isLoopback, logServiceError } from './security.js'
+import { sendMemberPhoto } from './member-photo.js'
+import { isLoopback, logServiceError, uuid } from './security.js'
 
 const sessionCookie = 'bde_admin'
 const memberColumns = 'id,name,email,committee,status,created_at,accepted_at,description,photo_type'
@@ -16,7 +17,6 @@ const photoSignatures = {
   'image/webp': (bytes) => bytes.length >= 12 && bytes.toString('ascii', 0, 4) === 'RIFF' && bytes.toString('ascii', 8, 12) === 'WEBP',
 }
 const pageSize = 40
-const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 const invalidLogin = 'Adresse e-mail ou mot de passe incorrect.'
 const unavailable = 'L’espace d’administration est temporairement indisponible.'
 const invalidFields = 'Vérifiez les champs du formulaire.'
@@ -289,10 +289,32 @@ export function createAdminRouter({ supabase, createAuthClient, authorizedIds = 
     const { data, error } = await supabase.from('bde_members').select('photo_type,photo_data')
       .eq('id', id).maybeSingle().abortSignal(AbortSignal.timeout(12_000))
     if (error) return apiUnavailable(res, 'load member photo', error)
-    if (!memberPhoto.types.includes(data?.photo_type) || !data?.photo_data?.startsWith('\\x')) return res.status(404).end()
+    return sendMemberPhoto(res, data)
+  })
 
-    res.set('X-Content-Type-Options', 'nosniff')
-    return res.type(data.photo_type).send(Buffer.from(data.photo_data.slice(2), 'hex'))
+  router.get('/members/:id/publication', async (req, res) => {
+    const { id } = req.params
+    if (!uuid.test(id)) return res.status(404).json({ message: 'Membre introuvable.' })
+    const { data, error } = await supabase.from('bde_members').select('is_public')
+      .eq('id', id).maybeSingle().abortSignal(AbortSignal.timeout(12_000))
+    if (error) return apiUnavailable(res, 'read member publication', error)
+    if (!data) return res.status(404).json({ message: 'Membre introuvable.' })
+    return res.json(data)
+  })
+
+  router.put('/members/:id/publication', parseJson, async (req, res) => {
+    const { id } = req.params
+    const { is_public, updated_at } = req.body ?? {}
+    if (!uuid.test(id)) return res.status(404).json({ message: 'Membre introuvable.' })
+    if (typeof is_public !== 'boolean' || typeof updated_at !== 'string' || !Number.isFinite(Date.parse(updated_at))) {
+      return res.status(422).json({ message: invalidFields })
+    }
+    let update = supabase.from('bde_members').update({ is_public }).eq('id', id).eq('updated_at', updated_at)
+    if (is_public) update = update.eq('status', 'accepted')
+    const { data, error } = await update.select('is_public,updated_at').maybeSingle().abortSignal(AbortSignal.timeout(12_000))
+    if (error) return apiUnavailable(res, 'update member publication', error)
+    if (!data) return res.status(409).json({ message: 'Ce dossier a changé. Rouvrez la fiche pour charger la dernière version.' })
+    return res.json(data)
   })
 
   router.get('/members/:id', async (req, res) => {

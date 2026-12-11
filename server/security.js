@@ -5,8 +5,8 @@ export const responseHeaders = {
     "frame-ancestors 'none'",
     "form-action 'self'",
     "script-src 'self'",
-    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-    "font-src https://fonts.gstatic.com",
+    "style-src 'self' 'unsafe-inline'",
+    "font-src 'self'",
     "img-src 'self' blob:",
     "connect-src 'self'",
   ].join('; '),
@@ -16,6 +16,7 @@ export const responseHeaders = {
 }
 
 const loopbackHosts = new Set(['localhost', '127.0.0.1', '[::1]', '::1'])
+export const uuid = /^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i
 
 export function isLoopback(hostname) {
   return loopbackHosts.has(hostname)

@@ -2,9 +2,9 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { Menu, X } from 'lucide-react'
+import { ArrowUpRight, Menu, X } from 'lucide-react'
 import { About, Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
-import { Arrow, GlassButton, GlassLink } from './Glass.jsx'
+import { Arrow, GlassButton } from './Glass.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
 import AdminPage, { adminNavigation } from './AdminPage.jsx'
 import { LanguageSwitcher, useLocale } from './i18n.jsx'
@@ -20,19 +20,13 @@ const navigation = [
   { path: '/contact', label: 'Contact' },
 ]
 
-const [home, about, committees, actions, partnerships, contact] = navigation
+const [, about, committees, actions, partnerships, contact] = navigation
 
-function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick, floating = false }) {
-  const { t } = useLocale()
+function Brand({ onClick }) {
   return (
-    <Link to="/" className={floating ? 'brand glass-dock' : 'brand'} onClick={onClick}>
-      <span className="brand-mark">
-        <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
-      </span>
-      <span className="brand-label">
-        <strong>BDE FMDR</strong>
-        <span>{t(description)}</span>
-      </span>
+    <Link to="/" className="brand" onClick={onClick}>
+      <img src="/images/bde-fmdr.png" alt="" width="40" height="40" />
+      <strong>BDE FMDR</strong>
     </Link>
   )
 }
@@ -40,6 +34,7 @@ function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClic
 function Header() {
   const { t } = useLocale()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const header = useRef(null)
   const menuButton = useRef(null)
   const menu = useRef(null)
@@ -47,6 +42,15 @@ function Header() {
   function closeMenu() {
     setMenuOpen(false)
   }
+
+  useEffect(() => {
+    function syncScroll() {
+      setScrolled(window.scrollY > 12)
+    }
+    syncScroll()
+    window.addEventListener('scroll', syncScroll, { passive: true })
+    return () => window.removeEventListener('scroll', syncScroll)
+  }, [])
 
   useEffect(() => {
     if (!menuOpen) return
@@ -60,7 +64,7 @@ function Header() {
   useLayoutEffect(() => {
     if (!menuOpen) return
     const media = gsap.matchMedia()
-    media.add('(max-width: 1130px) and (prefers-reduced-motion: no-preference)', () => {
+    media.add('(max-width: 960px) and (prefers-reduced-motion: no-preference)', () => {
       gsap.from(menu.current, { opacity: 0, y: -6, duration: .22, ease: 'power2.out', clearProps: 'opacity,transform' })
     })
     return () => media.revert()
@@ -77,6 +81,7 @@ function Header() {
     <header
       ref={header}
       className="site-header"
+      data-scrolled={scrolled}
       onBlur={(event) => {
         if (menuOpen && !event.currentTarget.contains(event.relatedTarget)) closeMenu()
       }}
@@ -88,7 +93,7 @@ function Header() {
       }}
     >
       <div className="shell header-inner">
-        <Brand onClick={closeMenu} floating />
+        <Brand onClick={closeMenu} />
         <GlassButton
           ref={menuButton}
           type="button"
@@ -99,19 +104,16 @@ function Header() {
           onClick={() => setMenuOpen((open) => !open)}
         >
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
-          <span aria-hidden="true">{t('Menu')}</span>
         </GlassButton>
-        <nav ref={menu} id="primary-navigation" className="primary-nav glass-dock" aria-label={t('Navigation principale')} data-open={menuOpen}>
+        <nav ref={menu} id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
           {navigation.map(({ path, label }) => (
-            <GlassLink key={path} as={NavLink} variant={path === contact.path ? 'primary' : 'quiet'} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
+            <NavLink key={path} to={path} end onClick={handleNavigate}>
               {t(label)}
-              <span className="mobile-nav-arrow"><Arrow /></span>
-            </GlassLink>
+            </NavLink>
           ))}
         </nav>
         <div className="public-header-controls">
           <LanguageSwitcher />
-          <GlassLink as={NavLink} variant="primary" className="header-contact" to={contact.path} end>{t(contact.label)} <Arrow /></GlassLink>
         </div>
       </div>
     </header>
@@ -124,28 +126,30 @@ function Footer() {
     <footer className="site-footer">
       <div className="shell footer-inner">
         <div className="footer-brand">
-          <Brand description="Bureau des étudiants" />
-          <p>{t('Quatre comités organisent des activités sur le campus et des projets de terrain.')}</p>
+          <Brand />
+          <p>{t('Faculté de médecine dentaire de Rabat')}</p>
+          <p>{t('Rabat, Maroc')}</p>
         </div>
         <nav className="footer-nav" aria-labelledby="footer-explore">
           <h2 id="footer-explore">{t('Explorer le site')}</h2>
           <ul>
-            {[home, about, committees, actions].map(({ path, label }) => (
-              <li key={path}><GlassLink as={NavLink} variant="on-dark" to={path} end>{t(label)}</GlassLink></li>
+            {[committees, actions, partnerships].map(({ path, label }) => (
+              <li key={path}><Link to={path}>{t(label)}</Link></li>
             ))}
+            <li><Link to="/#equipe">{t('L’équipe du BDE')}</Link></li>
           </ul>
         </nav>
         <nav className="footer-nav footer-contact" aria-labelledby="footer-contact">
           <h2 id="footer-contact">{t('Nous contacter')}</h2>
           <ul>
-            <li><GlassLink variant="light" to={contact.path}>{t('Écrire au bureau')} <Arrow /></GlassLink></li>
-            <li><GlassLink variant="on-dark" to={partnerships.path}>{t('Proposer un partenariat')} <Arrow /></GlassLink></li>
+            <li><Link to={contact.path}>{t('Écrire au bureau')}</Link></li>
+            <li><a href="https://www.facebook.com/facultedemedecinedentairerabat/">{t('Facebook de la faculté')} <ArrowUpRight aria-hidden="true" /></a></li>
           </ul>
         </nav>
       </div>
       <div className="shell footer-bottom">
-        <span>{t('Rabat, Maroc')}</span>
-        <GlassLink variant="on-dark" href="#contenu">{t('Haut de page')} <Arrow direction="up" /></GlassLink>
+        <Link to="/contact#donnees">{t('Données du portail')}</Link>
+        <a href="#contenu">{t('Haut de page')} <Arrow direction="up" /></a>
       </div>
     </footer>
   )
@@ -156,6 +160,7 @@ export default function App() {
   const { pathname, search, hash } = useLocation()
   const story = /^\/nos-actions\/?$/i.test(pathname) && new URLSearchParams(search).get('action') === 'errachidia'
   const page = story ? '/nos-actions?errachidia' : pathname
+  const animationView = !story && /^\/nos-actions\/?$/i.test(pathname) ? pathname + search : page
   const isAdmin = /^\/admin(?:\/|$)/i.test(pathname)
   const main = useRef(null)
   const previousPage = useRef(page)
@@ -183,7 +188,7 @@ export default function App() {
       }
     })
     return () => media.revert()
-  }, [page, language])
+  }, [animationView, language])
 
   useEffect(() => {
     const path = pathname.toLowerCase().replace(/\/$/, '') || '/'
@@ -221,7 +226,7 @@ export default function App() {
           <Route path="*" element={
             <div className="shell section">
               <PageIntro title={t('Page introuvable')} />
-              <GlassLink to="/"><Arrow back />{t('Retour à l’accueil')}</GlassLink>
+              <Link className="text-link" to="/"><Arrow back />{t('Retour à l’accueil')}</Link>
             </div>
           } />
         </Routes>
