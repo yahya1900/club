@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
-import { MapPin, Menu, X } from 'lucide-react'
+import { Menu, X } from 'lucide-react'
 import { About, Actions, Committees, Home, PageIntro } from './PortalPages.jsx'
 import { Arrow, GlassButton, GlassLink } from './Glass.jsx'
 import SubmissionPage from './SubmissionPage.jsx'
@@ -14,7 +14,7 @@ gsap.registerPlugin(ScrollTrigger)
 const navigation = [
   { path: '/', label: 'Accueil' },
   { path: '/a-propos', label: 'À propos' },
-  { path: '/nos-comites', label: 'Nos communautés' },
+  { path: '/nos-comites', label: 'Nos comités' },
   { path: '/nos-actions', label: 'Nos actions' },
   { path: '/partenariats', label: 'Partenariats' },
   { path: '/contact', label: 'Contact' },
@@ -22,16 +22,16 @@ const navigation = [
 
 const [home, about, committees, actions, partnerships, contact] = navigation
 
-function Brand({ onClick }) {
+function Brand({ description = 'Faculté de médecine dentaire de Rabat', onClick, floating = false }) {
   const { t } = useLocale()
   return (
-    <Link to="/" className="brand" onClick={onClick}>
+    <Link to="/" className={floating ? 'brand glass-dock' : 'brand'} onClick={onClick}>
       <span className="brand-mark">
         <img src="/images/bde-fmdr.png" alt="" width="48" height="48" />
       </span>
       <span className="brand-label">
         <strong>BDE FMDR</strong>
-        <span>{t('Bureau des étudiants')}</span>
+        <span>{t(description)}</span>
       </span>
     </Link>
   )
@@ -87,14 +87,8 @@ function Header() {
         }
       }}
     >
-      <div className="header-utility">
-        <div className="shell header-utility-inner">
-          <span>{t('Faculté de médecine dentaire de Rabat')}</span>
-          <span><MapPin aria-hidden="true" /> {t('Rabat, Maroc')}</span>
-        </div>
-      </div>
       <div className="shell header-inner">
-        <Brand onClick={closeMenu} />
+        <Brand onClick={closeMenu} floating />
         <GlassButton
           ref={menuButton}
           type="button"
@@ -107,7 +101,7 @@ function Header() {
           {menuOpen ? <X aria-hidden="true" /> : <Menu aria-hidden="true" />}
           <span aria-hidden="true">{t('Menu')}</span>
         </GlassButton>
-        <nav ref={menu} id="primary-navigation" className="primary-nav" aria-label={t('Navigation principale')} data-open={menuOpen}>
+        <nav ref={menu} id="primary-navigation" className="primary-nav glass-dock" aria-label={t('Navigation principale')} data-open={menuOpen}>
           {navigation.map(({ path, label }) => (
             <GlassLink key={path} as={NavLink} variant={path === contact.path ? 'primary' : 'quiet'} to={path} end className={path === contact.path ? 'nav-mobile-contact' : undefined} onClick={handleNavigate}>
               {t(label)}
@@ -130,7 +124,7 @@ function Footer() {
     <footer className="site-footer">
       <div className="shell footer-inner">
         <div className="footer-brand">
-          <Brand />
+          <Brand description="Bureau des étudiants" />
           <p>{t('Quatre comités organisent des activités sur le campus et des projets de terrain.')}</p>
         </div>
         <nav className="footer-nav" aria-labelledby="footer-explore">
@@ -215,7 +209,7 @@ export default function App() {
     <>
       <a className="skip-link" href="#contenu">{t('Aller au contenu')}</a>
       {!isAdmin && <Header key={page} />}
-      <main id="contenu" ref={main} tabIndex={-1} className={isAdmin ? undefined : 'public-main'}>
+      <main id="contenu" ref={main} tabIndex={-1}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path={about.path} element={<About />} />

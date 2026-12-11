@@ -1,5 +1,5 @@
-import { Link, useSearchParams } from 'react-router-dom'
-import { ArrowUpRight, Asterisk, BookOpen, CalendarDays, HandHeart, Landmark, UsersRound } from 'lucide-react'
+import { useSearchParams } from 'react-router-dom'
+import { BookOpen, CalendarDays, HandHeart, Landmark, UsersRound } from 'lucide-react'
 import { committees } from '../shared/committees.js'
 import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamGallery } from './content.js'
 import HomeTeam from './HomeTeam.jsx'
@@ -7,7 +7,6 @@ import { Arrow, GlassButton, GlassIcon, GlassLink } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
 
 const actionsPath = '/nos-actions'
-const communitiesPath = '/nos-comites'
 
 function actionLink(params = {}) {
   const query = new URLSearchParams(params).toString()
@@ -38,14 +37,20 @@ export function Photo({ image, eager = false }) {
   )
 }
 
-function CampusCollage() {
+function HeroBands() {
   return (
-    <figure className="campus-collage" data-hero-photo>
+    <figure className="hero-bands" data-hero-photo>
+      <svg className="hero-band-geometry" aria-hidden="true" width="0" height="0">
+        <defs>
+          <clipPath id="home-hero-bands" clipPathUnits="objectBoundingBox" transform="scale(.001666667 .002)">
+            <rect x="81.5" y="47" width="97" height="308" rx="48.5" transform="rotate(38 130 201)" />
+            <rect x="188.5" y="30.5" width="101" height="411" rx="50.5" transform="rotate(38 239 236)" />
+            <rect x="302.5" y="47" width="101" height="430" rx="50.5" transform="rotate(38 353 262)" />
+            <rect x="412" y="121" width="94" height="342" rx="47" transform="rotate(38 459 292)" />
+          </clipPath>
+        </defs>
+      </svg>
       <Photo image={studentLifePhoto} eager />
-      <Photo image={actions.find(({ id }) => id === 'forum')} />
-      <Photo image={actions.find(({ id }) => id === 'sensibilisation')} />
-      <span className="collage-emblem" aria-hidden="true"><UsersRound /></span>
-      <Asterisk className="collage-star" aria-hidden="true" />
     </figure>
   )
 }
@@ -57,26 +62,6 @@ const committeeIcons = {
   DentaBridge: UsersRound,
 }
 
-function CommunityRail({ directory = false }) {
-  const { t } = useLocale()
-  return (
-    <nav className="community-rail" aria-label={t('Choisir un comité')}>
-      <ul className="shell">
-        {committees.map(({ name }) => {
-          const hash = `#comite-${name}`
-          return (
-            <li key={name}>
-              {directory
-                ? <a href={hash}><Asterisk aria-hidden="true" />{name}</a>
-                : <Link to={communitiesPath + hash}><Asterisk aria-hidden="true" />{name}</Link>}
-            </li>
-          )
-        })}
-      </ul>
-    </nav>
-  )
-}
-
 export function Home() {
   const { t } = useLocale()
   return (
@@ -84,47 +69,45 @@ export function Home() {
       <section className="home-hero" data-hero>
         <div className="shell section hero-layout">
           <div className="hero-copy">
-            <p className="portal-kicker" data-hero-copy><Asterisk aria-hidden="true" />{t('Bureau des étudiants')}</p>
-            <h1 data-hero-copy>{t('La vie étudiante')} <span>{t('se vit ensemble.')}</span></h1>
-            <p className="hero-intro" data-hero-copy>{t('De la semaine d’intégration aux caravanes dentaires, le BDE FMDR réunit les étudiants autour de quatre comités.')}</p>
+            <p className="hero-faculty" data-hero-copy>{t('Faculté de médecine dentaire de Rabat')}</p>
+            <h1 data-hero-copy>{t('Bureau des étudiants')}</h1>
+            <div className="hero-intro" data-hero-copy>
+              <p>{t('Le BDE FMDR réunit les étudiants autour de projets sur le campus et sur le terrain.')}</p>
+              <p>{t('De la semaine d’intégration aux caravanes dentaires, ses quatre comités proposent des activités pour faire connaissance, s’engager et partager ses connaissances.')}</p>
+            </div>
             <div className="hero-links" data-hero-copy>
-              <GlassLink to={communitiesPath} variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink>
-              <GlassLink to={actionsPath}>{t('Voir les actions')} <Arrow /></GlassLink>
+              <GlassLink to="/nos-comites" variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink>
+              <GlassLink href="#equipe">{t(teamGallery.isDemo ? 'Voir la galerie' : 'Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
             </div>
           </div>
-          <CampusCollage />
+          <HeroBands />
         </div>
       </section>
-      <CommunityRail />
-      <section className="home-committees" aria-labelledby="home-committees">
-        <div className="shell section" data-reveal>
-          <div className="section-heading" data-reveal-item>
-            <div>
-              <p className="portal-kicker"><Asterisk aria-hidden="true" />{t('Nos communautés')}</p>
-              <h2 id="home-committees">{t('Les quatre comités du bureau')}</h2>
-            </div>
-            <GlassLink to={communitiesPath} variant="light">{t('Explorer tous les comités')} <Arrow /></GlassLink>
-          </div>
-          <div className="home-grid">
-            {committees.map((committee) => {
-              const Icon = committeeIcons[committee.name]
-              return (
-                <article key={committee.name} className="home-committee" data-reveal-item>
-                  <Photo image={actions.find(({ id }) => id === committee.photo)} />
-                  <div className="card-body">
-                    <p className="meta"><Icon aria-hidden="true" />{t(committee.category)}</p>
-                    <h3>{committee.name}</h3>
-                    <p className="card-description">{t(committee.summary)}</p>
-                    <Link className="community-card-link" to={`${communitiesPath}#comite-${committee.name}`}>
-                      <span>{t('Découvrir le comité')}<span className="visually-hidden"> · {committee.name}</span></span>
-                      <ArrowUpRight aria-hidden="true" />
-                    </Link>
-                  </div>
-                </article>
-              )
-            })}
+      <section className="shell section home-committees" aria-labelledby="home-committees" data-reveal>
+        <div className="section-heading">
+          <div>
+            <h2 id="home-committees">{t('Les quatre comités du bureau')}</h2>
+            <p>{t('Chaque comité organise ses propres activités, des rencontres de rentrée aux missions solidaires, en passant par les débats et les échanges interculturels.')}</p>
           </div>
         </div>
+        <div className="home-grid">
+          {committees.map((committee) => (
+            <article key={committee.name} className="card home-committee" data-reveal-item>
+              <Photo image={actions.find(({ id }) => id === committee.photo)} />
+              <div className="card-body">
+                <div className="committee-heading">
+                  <img className="committee-logo" src={committee.logo} alt="" width="42" height="42" loading="lazy" />
+                  <div><h3>{committee.name}</h3><p className="meta">{t(committee.category)}</p></div>
+                </div>
+                <p className="card-description">{t(committee.summary)}</p>
+                <GlassLink to={actionLink({ comite: committee.name })} aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>
+                  {t('Voir les actions')} <Arrow />
+                </GlassLink>
+              </div>
+            </article>
+          ))}
+        </div>
+        <GlassLink to="/nos-comites" className="home-all-committees">{t('Explorer tous les comités')} <Arrow /></GlassLink>
       </section>
       <section className="home-student-band">
         <div className="shell section home-student-life" aria-labelledby="student-life-title" data-reveal>
@@ -232,27 +215,22 @@ export function About() {
 export function Committees() {
   const { t } = useLocale()
   return (
-    <>
-      <section className="community-banner" aria-labelledby="community-title" data-hero>
-        <div className="shell community-banner-layout">
-          <div className="community-banner-copy">
-            <p className="portal-kicker" data-hero-copy><Asterisk aria-hidden="true" />{t('Bureau des étudiants')}</p>
-            <h1 id="community-title" data-hero-copy>{t('Nos communautés')}</h1>
-            <p data-hero-copy>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</p>
-          </div>
-          <div className="community-banner-photo" data-hero-photo>
-            <Photo image={studentLifePhoto} eager />
-            <Asterisk aria-hidden="true" />
-          </div>
-        </div>
-      </section>
-      <CommunityRail directory />
-      <div className="shell section committee-directory">
+    <section className="shell section committees-page">
+      <PageIntro title={t('Nos comités')} featured>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</PageIntro>
+      <div className="committee-index">
+        <strong>{t('Choisir un comité')}</strong>
+        <nav aria-label={t('Choisir un comité')}>
+          {committees.map(({ name }) => (
+            <GlassLink key={name} href={`#comite-${name}`}><Arrow direction="down" /> {name}</GlassLink>
+          ))}
+        </nav>
+      </div>
+      <div className="committee-directory">
         {committees.map((committee) => {
           const id = `comite-${committee.name}`
           return (
-            <article className="committee-entry" key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`}>
-              <Photo image={actions.find(({ id }) => id === committee.photo)} />
+            <article className="committee-entry" key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`} data-reveal>
+              <Photo image={actions.find((action) => action.id === committee.photo)} />
               <div className="committee-entry-body">
                 <div className="committee-heading">
                   <img className="committee-logo" src={committee.logo} alt="" width="56" height="56" loading="lazy" />
@@ -265,21 +243,16 @@ export function Committees() {
                   <p>{t(committee.description)}</p>
                   <p>{t(committee.activities)}</p>
                 </div>
-                <div className="committee-links">
-                  <GlassLink variant="primary" to={actionLink({ comite: committee.name })}
-                    aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>
-                    {t('Voir les actions')} <Arrow />
-                  </GlassLink>
-                  <GlassLink to={`/contact?comite=${committee.name}`}>
-                    <span>{t('Rejoindre le comité')}<span className="visually-hidden"> · {committee.name}</span></span> <Arrow />
-                  </GlassLink>
-                </div>
+                <GlassLink variant="primary" to={actionLink({ comite: committee.name })}
+                  aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>
+                  {t('Voir les actions')} <Arrow />
+                </GlassLink>
               </div>
             </article>
           )
         })}
       </div>
-    </>
+    </section>
   )
 }
 

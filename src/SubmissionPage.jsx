@@ -62,7 +62,7 @@ export default function SubmissionPage({ type }) {
   const form = forms[type]
   const isPartnership = type === 'partnership'
   const [params] = useSearchParams()
-  const preferredCommittee = committees.find(({ name }) => name === params.get('comite'))?.name
+  const preferredCommittee = committees.find(({ name }) => name === params.get('comite'))?.name ?? wholeBde
   const [errors, setErrors] = useState({})
   const [notice, setNotice] = useState('')
   const [status, setStatus] = useState('editing')
@@ -176,16 +176,12 @@ export default function SubmissionPage({ type }) {
             </div>
             {isPartnership ? field('committee', {
               label: 'Comité concerné',
-              defaultValue: preferredCommittee ?? wholeBde,
+              defaultValue: preferredCommittee,
               options: [
                 <option key={wholeBde} value={wholeBde}>{t(wholeBde)}</option>,
                 ...committees.map(({ name, category }) => <option key={name} value={name}>{name} · {t(category)}</option>),
               ],
-            }) : field('subject', {
-              label: 'Objet',
-              placeholder: 'Sujet de votre demande',
-              defaultValue: preferredCommittee ? t('Rejoindre {committee}', { committee: preferredCommittee }) : undefined,
-            })}
+            }) : field('subject', { label: 'Objet', placeholder: 'Sujet de votre demande' })}
             {isPartnership ? field('proposal', { label: 'Votre proposition', multiline: true, placeholder: 'Décrivez votre projet de soutien ou de collaboration…' }) : field('message', { label: 'Message', multiline: true, placeholder: 'Écrivez votre message au bureau…' })}
             <GlassButton variant="primary" type="submit" disabled={status === 'sending'}>
               {t(status === 'sending' ? 'Envoi en cours…' : form.submit)} <Send aria-hidden="true" />
