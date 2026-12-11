@@ -1,13 +1,13 @@
 .glass, .glass-icon, .glass-dock {
   --glass-fill: var(--surface-muted);
-  --glass-tint: #eaf5fa39;
-  --glass-edge: #8eacbd80;
+  --glass-tint: #f1f3f639;
+  --glass-edge: #a1acbb80;
   --glass-rim-light: #fffffff5;
-  --glass-rim-dark: #5f8da547;
+  --glass-rim-dark: #62718747;
   --glass-top: #ffffff9c;
-  --glass-bottom: #a9dfef52;
+  --glass-bottom: #bdc9dc52;
   --glass-ink: var(--ink);
-  --glass-shadow: #12384b24;
+  --glass-shadow: #10182724;
   --glass-blur: 9px;
   position: relative;
   min-inline-size: 0;
@@ -20,7 +20,7 @@
   box-shadow:
     inset 0 2px 5px -3px var(--glass-rim-light),
     inset 0 -6px 12px -10px var(--glass-rim-dark),
-    0 1px 3px #12384b17,
+    0 1px 3px #10182717,
     0 .4rem 1rem var(--glass-shadow);
   color: var(--glass-ink);
 }
@@ -69,53 +69,53 @@
 
 .glass--primary {
   --glass-fill: var(--ink);
-  --glass-tint: #12384bd9;
-  --glass-edge: #176485ab;
-  --glass-rim-light: #c7edf7d1;
-  --glass-rim-dark: #12384b82;
-  --glass-top: #a9dfef40;
-  --glass-bottom: #a9dfef32;
+  --glass-tint: #101827d9;
+  --glass-edge: #253953ab;
+  --glass-rim-light: #e1e8f3d1;
+  --glass-rim-dark: #10182782;
+  --glass-top: #bdc9dc40;
+  --glass-bottom: #bdc9dc32;
   --glass-ink: var(--on-dark);
-  --glass-shadow: #12384b43;
+  --glass-shadow: #10182743;
 }
 
 .glass--light {
-  --glass-fill: #d3edf4;
-  --glass-tint: #d3edf4c7;
-  --glass-edge: #e5f2f8cb;
-  --glass-shadow: #12384b35;
+  --glass-fill: #e5eaf2;
+  --glass-tint: #e5eaf2c7;
+  --glass-edge: #e8edf5cb;
+  --glass-shadow: #10182735;
 }
 
 .glass--on-dark {
-  --glass-fill: #20566f;
-  --glass-tint: #20566f54;
-  --glass-edge: #a9dfef7d;
-  --glass-rim-light: #d5f2fabc;
-  --glass-rim-dark: #17648592;
-  --glass-top: #eefaff4a;
-  --glass-bottom: #a9dfef2f;
+  --glass-fill: #1b2840;
+  --glass-tint: #1b284054;
+  --glass-edge: #bdc9dc7d;
+  --glass-rim-light: #e7edf7bc;
+  --glass-rim-dark: #25395392;
+  --glass-top: #f2f6fd4a;
+  --glass-bottom: #bdc9dc2f;
   --glass-ink: var(--on-dark);
-  --glass-shadow: #12384b49;
+  --glass-shadow: #10182749;
   --glass-blur: 7px;
 }
 
 .glass--quiet {
   --glass-fill: var(--background);
-  --glass-tint: #f8fbfc66;
-  --glass-edge: #cedfe76b;
+  --glass-tint: #fbfcfd66;
+  --glass-edge: #dbe1e96b;
   --glass-top: #ffffff75;
-  --glass-shadow: #12384b11;
+  --glass-shadow: #10182711;
 }
 
 .glass:is([aria-pressed='true'], [aria-current='page']):not(.glass--primary, .glass--on-dark) {
-  --glass-fill: #d3edf4;
-  --glass-tint: #a9dfef89;
-  --glass-edge: #82b5c880;
+  --glass-fill: #e5eaf2;
+  --glass-tint: #bdc9dc89;
+  --glass-edge: #a4b1c480;
 }
 
 .glass-dock {
   --glass-fill: var(--background);
-  --glass-tint: #eaf5faaf;
+  --glass-tint: #f1f3f6af;
   --glass-blur: 15px;
 }
 
@@ -135,7 +135,7 @@
 .glass:disabled, .glass-select:has(:disabled) { opacity: .55; cursor: not-allowed; box-shadow: inset 0 1px 0 var(--glass-rim-light); }
 .glass:active:not(:disabled, .glass-select) {
   transform: translateY(1px) scale(.97);
-  box-shadow: inset 0 2px 6px #12384b32, inset 0 -1px 0 var(--glass-rim-light);
+  box-shadow: inset 0 2px 6px #10182732, inset 0 -1px 0 var(--glass-rim-light);
 }
 .glass:focus-visible, .glass-select:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
 :is(.glass--on-dark, .glass--light):focus-visible { outline-color: var(--light-accent); }

@@ -60,4 +60,4 @@ Les photos et les emblèmes de `public/images` proviennent des fiches de présen
 
 ## Équipe publique
 
-Ajoutez les personnes à la liste `teamMembers` dans [src/content.js](src/content.js). Chaque entrée contient un `id` unique, un `name` et un `role`. Le champ `photo` est facultatif et peut pointer vers une image dans `public/images`, par exemple `/images/equipe/portrait.jpg`. La section Équipe et son lien sur l’accueil apparaissent dès le premier profil ajouté.
+Ajoutez les personnes à la liste `teamMembers` dans [src/content.js](src/content.js). Chaque entrée contient un `id` unique, un `name` et un `role`. Le champ `photo` est facultatif et peut pointer vers une image dans `public/images`, par exemple `/images/equipe/portrait.jpg`. La galerie affiche des profils fictifs identifiés comme exemples tant que cette liste est vide.

@@ -17,7 +17,7 @@ function TeamPortrait({ name, photo }) {
   )
 }
 
-export default function HomeTeam({ members }) {
+export default function HomeTeam({ members, isDemo = false }) {
   const { t, dir } = useLocale()
   const count = members.length
   const middle = Math.floor((count - 1) / 2)
@@ -81,8 +81,10 @@ export default function HomeTeam({ members }) {
     <section id="equipe" className="team-section" aria-labelledby="team-heading" tabIndex={-1}>
       <div className="shell section team-layout">
         <div className="team-heading">
-          <h2 id="team-heading">{t('L’équipe du BDE')}</h2>
-          <p>{t('Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.')}</p>
+          <h2 id="team-heading">{t(isDemo ? 'Aperçu de l’équipe' : 'L’équipe du BDE')}</h2>
+          <p>{t(isDemo
+            ? 'Galerie de démonstration avec des profils fictifs.'
+            : 'Les membres du bureau et des comités qui organisent les projets étudiants à la faculté.')}</p>
         </div>
         <ul id="team-gallery" className="team-track" ref={track} onScroll={updateCurrent}
           aria-label={t('Galerie de profils')} aria-describedby={count > 1 ? 'team-instructions' : undefined}>

@@ -1,7 +1,7 @@
 import { useSearchParams } from 'react-router-dom'
 import { BookOpen, CalendarDays, HandHeart, Landmark, UsersRound } from 'lucide-react'
 import { committees } from '../shared/committees.js'
-import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamMembers } from './content.js'
+import { actions, errachidiaStory, featuredAction, studentLifePhoto, teamGallery } from './content.js'
 import HomeTeam from './HomeTeam.jsx'
 import { Arrow, GlassButton, GlassIcon, GlassLink } from './Glass.jsx'
 import { useLocale } from './i18n.jsx'
@@ -38,20 +38,19 @@ export function Photo({ image, eager = false }) {
 }
 
 function HeroBands() {
-  const forum = actions.find(({ id }) => id === 'forum')
   return (
     <figure className="hero-bands" data-hero-photo>
       <svg className="hero-band-geometry" aria-hidden="true" width="0" height="0">
         <defs>
           <clipPath id="home-hero-bands" clipPathUnits="objectBoundingBox" transform="scale(.001666667 .002)">
-            <rect x="69" y="45" width="94" height="302" rx="47" transform="rotate(38 116 196)" />
-            <rect x="173" y="17" width="124" height="426" rx="62" transform="rotate(38 235 230)" />
-            <rect x="312" y="40" width="96" height="436" rx="48" transform="rotate(38 360 258)" />
-            <rect x="434" y="110" width="96" height="340" rx="48" transform="rotate(38 482 280)" />
+            <rect x="81.5" y="47" width="97" height="308" rx="48.5" transform="rotate(38 130 201)" />
+            <rect x="188.5" y="30.5" width="101" height="411" rx="50.5" transform="rotate(38 239 236)" />
+            <rect x="302.5" y="47" width="101" height="430" rx="50.5" transform="rotate(38 353 262)" />
+            <rect x="412" y="121" width="94" height="342" rx="47" transform="rotate(38 459 292)" />
           </clipPath>
         </defs>
       </svg>
-      <Photo image={forum} eager />
+      <Photo image={studentLifePhoto} eager />
     </figure>
   )
 }
@@ -78,11 +77,7 @@ export function Home() {
             </div>
             <div className="hero-links" data-hero-copy>
               <GlassLink to="/nos-comites" variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink>
-              {teamMembers.length > 0 ? (
-                <GlassLink href="#equipe">{t('Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
-              ) : (
-                <GlassLink to={actionsPath}>{t('Voir les actions')} <Arrow /></GlassLink>
-              )}
+              <GlassLink href="#equipe">{t(teamGallery.isDemo ? 'Voir la galerie' : 'Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
             </div>
           </div>
           <HeroBands />
@@ -139,7 +134,7 @@ export function Home() {
           </div>
         </div>
       </section>
-      {teamMembers.length > 0 && <HomeTeam members={teamMembers} />}
+      <HomeTeam {...teamGallery} />
       <section className="shell section home-engagement" aria-labelledby="engagement-heading" data-reveal>
         <div>
           <h2 id="engagement-heading">{t('Participer à la vie du BDE')}</h2>
@@ -175,7 +170,7 @@ export function About() {
           <h2 id="about-intro">{t('Bureau des étudiants')}</h2>
           <p>{t('Le Bureau des étudiants rassemble les étudiants de la Faculté de médecine dentaire de Rabat autour de projets qui complètent leur vie à la faculté.')}</p>
           <GlassLink variant="primary" to="/nos-comites">{t('Découvrir les comités')} <Arrow /></GlassLink>
-          {teamMembers.length > 0 && <GlassLink to="/#equipe">{t('Rencontrer l’équipe')} <Arrow /></GlassLink>}
+          <GlassLink to="/#equipe">{t(teamGallery.isDemo ? 'Voir la galerie' : 'Rencontrer l’équipe')} <Arrow /></GlassLink>
         </div>
         <div className="about-crops" data-reveal-item>
           {[studentLifePhoto, actions.find(({ id }) => id === 'forum'), actions.find(({ id }) => id === 'cultures')].map((entry) => (
@@ -220,32 +215,42 @@ export function About() {
 export function Committees() {
   const { t } = useLocale()
   return (
-    <section className="shell section">
+    <section className="shell section committees-page">
       <PageIntro title={t('Nos comités')} featured>{t('Découvrez le rôle de chaque comité, les activités qu’il organise et les projets auxquels les étudiants peuvent participer.')}</PageIntro>
-      <aside className="public-note">
+      <div className="committee-index">
         <strong>{t('Choisir un comité')}</strong>
-        <p>{t('Partez des activités qui vous intéressent. Les fiches présentent le rôle des comités et renvoient vers leurs actions pour vous aider à trouver votre place.')}</p>
-      </aside>
-      <div className="committee-grid" data-reveal>
-        {committees.map((committee) => (
-          <article className="card" key={committee.name} data-reveal-item>
-            <Photo image={actions.find((action) => action.id === committee.photo)} />
-            <div className="card-body">
-              <div className="committee-heading">
-                <img className="committee-logo" src={committee.logo} alt="" width="56" height="56" loading="lazy" />
-                <div>
-                  <p className="meta">{t(committee.category)}</p>
-                  <h2>{committee.name}</h2>
+        <nav aria-label={t('Choisir un comité')}>
+          {committees.map(({ name }) => (
+            <GlassLink key={name} href={`#comite-${name}`}><Arrow direction="down" /> {name}</GlassLink>
+          ))}
+        </nav>
+      </div>
+      <div className="committee-directory">
+        {committees.map((committee) => {
+          const id = `comite-${committee.name}`
+          return (
+            <article className="committee-entry" key={id} id={id} tabIndex={-1} aria-labelledby={`${id}-title`} data-reveal>
+              <Photo image={actions.find((action) => action.id === committee.photo)} />
+              <div className="committee-entry-body">
+                <div className="committee-heading">
+                  <img className="committee-logo" src={committee.logo} alt="" width="56" height="56" loading="lazy" />
+                  <div>
+                    <p className="meta">{t(committee.category)}</p>
+                    <h2 id={`${id}-title`}>{committee.name}</h2>
+                  </div>
                 </div>
+                <div className="committee-copy">
+                  <p>{t(committee.description)}</p>
+                  <p>{t(committee.activities)}</p>
+                </div>
+                <GlassLink variant="primary" to={actionLink({ comite: committee.name })}
+                  aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>
+                  {t('Voir les actions')} <Arrow />
+                </GlassLink>
               </div>
-              <div className="committee-copy card-description">
-                <p>{t(committee.description)}</p>
-                <p>{t(committee.activities)}</p>
-              </div>
-              <GlassLink to={actionLink({ comite: committee.name })} aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>{t('Voir les actions')} <Arrow /></GlassLink>
-            </div>
-          </article>
-        ))}
+            </article>
+          )
+        })}
       </div>
     </section>
   )
@@ -301,36 +306,50 @@ export function Actions() {
   }
 
   const displayed = committee ? actions.filter((action) => action.committee === selected) : actions
+  const showSpotlight = displayed.includes(featuredAction)
+  const projects = displayed.filter((action) => action !== featuredAction)
   const filters = [{ name: 'Toutes', value: '' }, ...committees.map(({ name }) => ({ name, value: name }))]
 
   return (
-    <section className="shell section">
+    <section className="shell section actions-page">
       <PageIntro title={t('Nos actions')} featured>{t('Retrouvez en images les projets des quatre comités, des premières rencontres à la faculté aux missions dentaires sur le terrain.')}</PageIntro>
-      <p className="public-archive-note">{t('Utilisez les filtres pour retrouver les initiatives d’un comité. Chaque fiche explique comment le projet s’inscrit dans la vie étudiante.')}</p>
-      <div className="filters glass-dock" role="group" aria-label={t('Filtrer les actions par comité')}>
-        {filters.map(({ name, value }) => (
-          <GlassButton key={name} variant="quiet" aria-pressed={selected === value} onClick={() => {
-            if (selected !== value) setParams(value ? { comite: value } : {})
-          }}>{t(name)}</GlassButton>
-        ))}
+      <div className="project-toolbar">
+        <div className="filters glass-dock" role="group" aria-label={t('Filtrer les actions par comité')}>
+          {filters.map(({ name, value }) => (
+            <GlassButton key={name} variant="quiet" aria-pressed={selected === value} onClick={() => {
+              if (selected !== value) setParams(value ? { comite: value } : {})
+            }}>{t(name)}</GlassButton>
+          ))}
+        </div>
+        <p className="action-count" role="status">
+          {t('Actions affichées : {count}', { count: number(displayed.length) })}
+        </p>
       </div>
       {committee && <p className="action-context">{t(committee.summary)}</p>}
-      <p className="action-count" role="status">
-        {t('Actions affichées : {count}', { count: number(displayed.length) })}
-      </p>
-      <div className="action-grid">
-        {displayed.map((action) => (
-          <article className="card" key={action.id}>
-            <Photo image={action} />
-            <div className="card-body">
-              <p className="meta">{[action.committee, action.location].filter(Boolean).map((value) => t(value)).join(' · ')}</p>
+      {showSpotlight && (
+        <article className="action-spotlight" aria-labelledby="action-spotlight-title">
+          <Photo image={featuredAction} />
+          <div className="action-spotlight-body">
+            <p className="meta">DentAid · {t('Errachidia')}</p>
+            <h2 id="action-spotlight-title">{t(featuredAction.title)}</h2>
+            <p>{t(featuredAction.description)}</p>
+            <GlassLink variant="on-dark" to={actionLink({ ...(selected && { comite: selected }), action: featuredAction.id })}>
+              {t('Ouvrir le récit')} <Arrow />
+            </GlassLink>
+          </div>
+        </article>
+      )}
+      <div className="action-grid" data-count={projects.length}>
+        {projects.map((action) => (
+          <article className="project-card" key={action.id}>
+            <div className="project-media">
+              <Photo image={action} />
+              <span className="project-committee">{action.committee}</span>
+            </div>
+            <div className="project-card-body">
+              {action.location && <p className="meta">{t(action.location)}</p>}
               <h2>{t(action.title)}</h2>
               <p className="card-description">{t(action.description)}</p>
-              {action === featuredAction && (
-                <GlassLink to={actionLink({ ...(selected && { comite: selected }), action: action.id })}>
-                  {t('Ouvrir le récit')} <Arrow />
-                </GlassLink>
-              )}
             </div>
           </article>
         ))}

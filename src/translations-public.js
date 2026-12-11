@@ -5,6 +5,10 @@ const [dentAid, dentamine, dentelligence, dentaBridge] = committees
 const [errachidia, outreach, integration, oudayas, forum, cultures] = actions
 
 export const publicMessages = [
+  ['Voir la galerie', 'View the gallery', 'شاهد المعرض'],
+  ['Aperçu de l’équipe', 'Team gallery preview', 'معاينة معرض الفريق'],
+  ['Galerie de démonstration avec des profils fictifs.', 'Demo gallery with fictional profiles.', 'معرض تجريبي يضم ملفات تعريف خيالية.'],
+  ['Profil fictif', 'Fictional profile', 'ملف تعريفي خيالي'],
   ['Cette requête doit provenir du portail.', 'This request must come from the portal.', 'يجب أن يصدر هذا الطلب من البوابة.'],
   ['Le format du formulaire reçu n’est pas pris en charge.', 'The submitted form format is unsupported.', 'تنسيق النموذج المُرسَل غير مدعوم.'],
   ['Langue du site', 'Website language', 'لغة الموقع'],

@@ -34,7 +34,7 @@ Operateur -- LireFormulaires
 @enduml
 ```
 
-Le site public expose `/`, `/a-propos`, `/nos-comites`, `/nos-actions` (dont le filtre `comite` et le récit `action=errachidia`), `/partenariats`, `/contact` et la page 404. L’équipe publique dépend des profils déclarés dans `src/content.js`. L’espace admin expose `/admin`, `/admin/membres`, `/admin/membres/ajouter`, `/admin/membres/a-valider`, `/admin/membres/:id/modifier` et `/admin/comptes`. L’accès au Table Editor dépend des droits du projet Supabase. La permission admin du portail porte sur les membres et les comptes du portail.
+Le site public expose `/`, `/a-propos`, `/nos-comites`, `/nos-actions` (dont le filtre `comite` et le récit `action=errachidia`), `/partenariats`, `/contact` et la page 404. L’équipe publique utilise les profils déclarés dans `src/content.js` et affiche une galerie fictive identifiée comme démonstration si la liste réelle est vide. L’espace admin expose `/admin`, `/admin/membres`, `/admin/membres/ajouter`, `/admin/membres/a-valider`, `/admin/membres/:id/modifier` et `/admin/comptes`. L’accès au Table Editor dépend des droits du projet Supabase. La permission admin du portail porte sur les membres et les comptes du portail.
 
 Sources : [Routes publiques](../src/App.jsx), [pages publiques](../src/PortalPages.jsx), [formulaires](../src/SubmissionPage.jsx), [routes admin](../src/AdminPage.jsx), [serveur admin](../server/admin.js), [consultation des dépôts](../README.md#base-de-données-supabase).
 

@@ -231,7 +231,7 @@ export default function SubmissionPage({ type }) {
         <div className="contact-panel" data-hero>
           <div className="contact-visual" data-hero-photo>
             <picture>
-              <source media="(min-width: 900px)" srcSet="/images/combine-contact-large.webp" />
+              <source media="(max-width: 680px), (min-width: 900px)" srcSet="/images/combine-contact-large.webp" />
               <img src="/images/combine-contact.webp" width="480" height="720" alt="" decoding="async" />
             </picture>
           </div>
