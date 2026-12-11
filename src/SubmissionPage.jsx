@@ -201,26 +201,44 @@ export default function SubmissionPage({ type }) {
       </aside>
   )
 
-  return (
+  return isPartnership ? (
     <div className="shell section submission-page">
       <div className="submission-layout">
         <div className="submission-intro">
-          <PageIntro title={t(isPartnership ? 'Devenir partenaire' : form.title)}>{t(form.intro)}</PageIntro>
-          {isPartnership && <figure className="editorial-image" data-enter>
+          <PageIntro title={t('Devenir partenaire')}>{t(form.intro)}</PageIntro>
+          <figure className="editorial-image" data-enter>
             <Photo image={featuredAction} />
             <figcaption>{t(featuredAction.title)}</figcaption>
-          </figure>}
+          </figure>
           {note}
         </div>
-        <div className="submission-workspace" id={isPartnership ? 'formulaire-partenariat' : undefined} tabIndex={isPartnership ? -1 : undefined}>
-          {isPartnership && <h2>{t('Déposer une proposition')}</h2>}
+        <div className="submission-workspace" id="formulaire-partenariat" tabIndex={-1}>
+          <h2>{t('Déposer une proposition')}</h2>
           {formContent}
         </div>
       </div>
-      {!isPartnership && <section className="portal-privacy" id="donnees" tabIndex={-1} aria-labelledby="privacy-title">
-        <h2 id="privacy-title">{t('Données du portail')}</h2>
-        <p>{t('Le bureau reçoit les coordonnées et les messages transmis par les formulaires pour traiter les demandes. Les fiches de l’équipe sont mises en ligne par le bureau.')}</p>
-      </section>}
     </div>
+  ) : (
+    <section className="contact-page">
+      <div className="shell section">
+        <div className="contact-panel" data-hero>
+          <div className="contact-visual" data-hero-photo>
+            <picture>
+              <source media="(max-width: 680px), (min-width: 900px)" srcSet="/images/combine-contact-large.webp" />
+              <img src="/images/combine-contact.webp" width="480" height="720" alt="" decoding="async" />
+            </picture>
+          </div>
+          <div className="contact-content" data-hero-copy>
+            <PageIntro title={t(form.title)}>{t(form.intro)}</PageIntro>
+            {formContent}
+          </div>
+        </div>
+        {note}
+        <section className="portal-privacy" id="donnees" tabIndex={-1} aria-labelledby="privacy-title">
+          <h2 id="privacy-title">{t('Données du portail')}</h2>
+          <p>{t('Le bureau reçoit les coordonnées et les messages transmis par les formulaires pour traiter les demandes. Les fiches de l’équipe sont mises en ligne par le bureau.')}</p>
+        </section>
+      </div>
+    </section>
   )
 }

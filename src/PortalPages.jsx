@@ -37,6 +37,24 @@ export function Photo({ image, eager = false }) {
   )
 }
 
+function HeroBands() {
+  return (
+    <figure className="hero-bands" data-hero-photo>
+      <svg className="hero-band-geometry" aria-hidden="true" width="0" height="0">
+        <defs>
+          <clipPath id="home-hero-bands" clipPathUnits="objectBoundingBox" transform="scale(.001666667 .002)">
+            <rect x="81.5" y="47" width="97" height="308" rx="48.5" transform="rotate(38 130 201)" />
+            <rect x="188.5" y="30.5" width="101" height="411" rx="50.5" transform="rotate(38 239 236)" />
+            <rect x="302.5" y="47" width="101" height="430" rx="50.5" transform="rotate(38 353 262)" />
+            <rect x="412" y="121" width="94" height="342" rx="47" transform="rotate(38 459 292)" />
+          </clipPath>
+        </defs>
+      </svg>
+      <Photo image={studentLifePhoto} eager />
+    </figure>
+  )
+}
+
 export function Home() {
   const { t } = useLocale()
   return (
@@ -44,29 +62,59 @@ export function Home() {
       <section className="home-hero" data-hero>
         <div className="shell section hero-layout">
           <div className="hero-copy">
-            <p className="eyebrow" data-hero-copy>{t('Faculté de médecine dentaire de Rabat')}</p>
+            <p className="hero-faculty" data-hero-copy>{t('Faculté de médecine dentaire de Rabat')}</p>
             <h1 data-hero-copy>{t('Bureau des étudiants')}</h1>
-            <p className="hero-intro" data-hero-copy>{t('Le BDE FMDR réunit les étudiants autour de projets sur le campus et sur le terrain.')}</p>
-            <div data-hero-copy><GlassLink to={committeesPath} variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink></div>
+            <div className="hero-intro" data-hero-copy>
+              <p>{t('Le BDE FMDR réunit les étudiants autour de projets sur le campus et sur le terrain.')}</p>
+              <p>{t('De la semaine d’intégration aux caravanes dentaires, ses quatre comités proposent des activités pour faire connaissance, s’engager et partager ses connaissances.')}</p>
+            </div>
+            <div className="hero-links" data-hero-copy>
+              <GlassLink to="/nos-comites" variant="primary">{t('Découvrir les comités')} <Arrow /></GlassLink>
+              <GlassLink href="#equipe">{t('Rencontrer l’équipe')} <Arrow direction="down" /></GlassLink>
+            </div>
           </div>
-          <figure className="hero-collage" data-hero-photo>
-            <Photo image={studentLifePhoto} eager />
-            <Photo image={actions.find(({ id }) => id === 'integration')} />
-          </figure>
+          <HeroBands />
         </div>
       </section>
       <section className="shell section home-committees" aria-labelledby="home-committees" data-reveal>
-        <div className="home-section-copy" data-reveal-item>
-          <h2 id="home-committees">{t('Les quatre comités du bureau')}</h2>
-          <p>{t('Chaque comité organise ses propres activités, des rencontres de rentrée aux missions solidaires, en passant par les débats et les échanges interculturels.')}</p>
+        <div className="section-heading">
+          <div>
+            <h2 id="home-committees">{t('Les quatre comités du bureau')}</h2>
+            <p>{t('Chaque comité organise ses propres activités, des rencontres de rentrée aux missions solidaires, en passant par les débats et les échanges interculturels.')}</p>
+          </div>
         </div>
-        <ul className="home-committee-list" data-reveal-item>
-          {committees.map(({ name, category }) => (
-            <li key={name}><Link to={`${committeesPath}#comite-${name}`}>
-              <strong>{name}</strong><span>{t(category)}</span><Arrow />
-            </Link></li>
+        <div className="home-grid">
+          {committees.map((committee) => (
+            <article key={committee.name} className="card home-committee" data-reveal-item>
+              <Photo image={actions.find(({ id }) => id === committee.photo)} />
+              <div className="card-body">
+                <div className="committee-heading">
+                  <img className="committee-logo" src={committee.logo} alt="" width="42" height="42" loading="lazy" />
+                  <div><h3>{committee.name}</h3><p className="meta">{t(committee.category)}</p></div>
+                </div>
+                <p className="card-description">{t(committee.summary)}</p>
+                <GlassLink to={actionLink({ comite: committee.name })} aria-label={t('Voir les actions de {committee}', { committee: committee.name })}>
+                  {t('Voir les actions')} <Arrow />
+                </GlassLink>
+              </div>
+            </article>
           ))}
-        </ul>
+        </div>
+        <GlassLink to="/nos-comites" className="home-all-committees">{t('Explorer tous les comités')} <Arrow /></GlassLink>
+      </section>
+      <section className="home-student-band">
+        <div className="shell section home-student-life" aria-labelledby="student-life-title" data-reveal>
+          <figure className="home-student-photo" data-reveal-item>
+            <Photo image={actions.find(({ id }) => id === 'integration')} />
+            <figcaption>{t('Semaine d’intégration')} <span>· Dentamine</span></figcaption>
+          </figure>
+          <div className="home-student-copy" data-reveal-item>
+            <h2 id="student-life-title">{t('La vie étudiante au-delà des cours')}</h2>
+            <p>{t('Le BDE est un point de rencontre pour les étudiants qui souhaitent s’impliquer dans la vie de la faculté. Il y a plusieurs façons de participer, que vous arriviez à Rabat ou que vous connaissiez déjà le campus.')}</p>
+            <p>{t('Les actions réunissent des étudiants autour d’un projet concret. Vous pouvez explorer les initiatives passées, repérer le comité qui vous intéresse et écrire au bureau pour en savoir plus.')}</p>
+            <GlassLink to={actionsPath}>{t('Voir les actions')} <Arrow /></GlassLink>
+          </div>
+        </div>
       </section>
       <section className="shell section home-field" aria-labelledby="featured-story" data-reveal>
         <div className="field-feature">
@@ -75,7 +123,7 @@ export function Home() {
             <p className="meta">DentAid · {t('Errachidia')}</p>
             <h2 id="featured-story">{t(errachidiaStory.title)}</h2>
             <p>{t(errachidiaStory.description)}</p>
-            <Link className="text-link" to={actionLink({ action: featuredAction.id })}>{t('Lire le récit')} <Arrow /></Link>
+            <GlassLink variant="on-dark" to={actionLink({ action: featuredAction.id })}>{t('Lire le récit')} <Arrow /></GlassLink>
           </div>
         </div>
       </section>
@@ -87,6 +135,7 @@ export function Home() {
         </div>
         <div className="engagement-links">
           <GlassLink variant="primary" to="/contact">{t('Écrire au bureau')} <Arrow /></GlassLink>
+          <GlassLink to="/partenariats">{t('Proposer un partenariat')} <Arrow /></GlassLink>
         </div>
       </section>
     </>
