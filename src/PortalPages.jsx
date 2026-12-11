@@ -130,7 +130,7 @@ export function Home() {
             <p className="meta">DentAid · {t('Errachidia')}</p>
             <h2 id="featured-story">{t(errachidiaStory.title)}</h2>
             <p>{t(errachidiaStory.description)}</p>
-            <GlassLink variant="on-dark" to={actionLink({ action: featuredAction.id })}>{t('Lire le récit')} <Arrow /></GlassLink>
+            <GlassLink variant="primary" to={actionLink({ action: featuredAction.id })}>{t('Lire le récit')} <Arrow /></GlassLink>
           </div>
         </div>
       </section>
@@ -327,7 +327,7 @@ export function Actions() {
             <p className="meta">DentAid · {t('Errachidia')}</p>
             <h2 id="action-spotlight-title">{t(featuredAction.title)}</h2>
             <p>{t(featuredAction.description)}</p>
-            <GlassLink variant="on-dark" to={actionLink({ ...(selected && { comite: selected }), action: featuredAction.id })}>
+            <GlassLink variant="primary" to={actionLink({ ...(selected && { comite: selected }), action: featuredAction.id })}>
               {t('Ouvrir le récit')} <Arrow />
             </GlassLink>
           </div>

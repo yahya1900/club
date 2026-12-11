@@ -1,13 +1,13 @@
 .glass, .glass-icon, .glass-dock {
   --glass-fill: var(--surface-muted);
-  --glass-tint: #f1f3f639;
-  --glass-edge: #a1acbb80;
+  --glass-tint: #f0f9ffd9;
+  --glass-edge: var(--line);
   --glass-rim-light: #fffffff5;
-  --glass-rim-dark: #62718747;
+  --glass-rim-dark: #287ea541;
   --glass-top: #ffffff9c;
-  --glass-bottom: #bdc9dc52;
+  --glass-bottom: #87ceeb44;
   --glass-ink: var(--ink);
-  --glass-shadow: #10182724;
+  --glass-shadow: #124b6a1c;
   --glass-blur: 9px;
   position: relative;
   min-inline-size: 0;
@@ -68,54 +68,31 @@
 }
 
 .glass--primary {
-  --glass-fill: var(--ink);
-  --glass-tint: #101827d9;
-  --glass-edge: #253953ab;
-  --glass-rim-light: #e1e8f3d1;
-  --glass-rim-dark: #10182782;
-  --glass-top: #bdc9dc40;
-  --glass-bottom: #bdc9dc32;
-  --glass-ink: var(--on-dark);
-  --glass-shadow: #10182743;
-}
-
-.glass--light {
-  --glass-fill: #e5eaf2;
-  --glass-tint: #e5eaf2c7;
-  --glass-edge: #e8edf5cb;
-  --glass-shadow: #10182735;
-}
-
-.glass--on-dark {
-  --glass-fill: #1b2840;
-  --glass-tint: #1b284054;
-  --glass-edge: #bdc9dc7d;
-  --glass-rim-light: #e7edf7bc;
-  --glass-rim-dark: #25395392;
-  --glass-top: #f2f6fd4a;
-  --glass-bottom: #bdc9dc2f;
-  --glass-ink: var(--on-dark);
-  --glass-shadow: #10182749;
-  --glass-blur: 7px;
+  --glass-fill: var(--sky);
+  --glass-tint: var(--sky);
+  --glass-edge: #316c8e;
+  --glass-top: #ffffff75;
+  --glass-bottom: #3589b734;
+  --glass-shadow: #16638930;
 }
 
 .glass--quiet {
   --glass-fill: var(--background);
-  --glass-tint: #fbfcfd66;
-  --glass-edge: #dbe1e96b;
+  --glass-tint: #ffffffa6;
+  --glass-edge: #c5e4f388;
   --glass-top: #ffffff75;
-  --glass-shadow: #10182711;
+  --glass-shadow: #124b6a11;
 }
 
-.glass:is([aria-pressed='true'], [aria-current='page']):not(.glass--primary, .glass--on-dark) {
-  --glass-fill: #e5eaf2;
-  --glass-tint: #bdc9dc89;
-  --glass-edge: #a4b1c480;
+.glass:is([aria-pressed='true'], [aria-current='page']):not(.glass--primary) {
+  --glass-fill: var(--sky-soft);
+  --glass-tint: var(--sky-soft);
+  --glass-edge: #8bc8e2;
 }
 
 .glass-dock {
   --glass-fill: var(--background);
-  --glass-tint: #f1f3f6af;
+  --glass-tint: #f0f9ffdb;
   --glass-blur: 15px;
 }
 
@@ -138,7 +115,6 @@
   box-shadow: inset 0 2px 6px #10182732, inset 0 -1px 0 var(--glass-rim-light);
 }
 .glass:focus-visible, .glass-select:has(:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
-:is(.glass--on-dark, .glass--light):focus-visible { outline-color: var(--light-accent); }
 
 @media (hover: hover) {
   .glass:hover:not(:disabled, :active, .glass-select) {
@@ -146,7 +122,6 @@
     transform: translateY(-2px);
     box-shadow: inset 0 2px 6px -1px var(--glass-rim-light), 0 .5rem 1rem var(--glass-shadow);
   }
-  :is(.glass--on-dark, .glass--light):hover:not(:active) { border-color: var(--light-accent); }
 }
 
 .glass svg, .glass-icon svg {

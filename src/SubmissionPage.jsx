@@ -208,7 +208,7 @@ export default function SubmissionPage({ type }) {
             <h1 id="partner-title" data-hero-copy><span>{t('Devenir')}{' '}</span>{t('partenaire')}</h1>
             <p data-hero-copy>{t(form.intro)}</p>
             <div data-hero-copy>
-              <GlassLink href="#formulaire-partenariat" variant="on-dark">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
+              <GlassLink href="#formulaire-partenariat" variant="primary">{t('Proposer un partenariat')} <Arrow direction="down" /></GlassLink>
             </div>
           </div>
         </div>
